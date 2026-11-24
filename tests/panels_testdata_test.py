@@ -38,9 +38,19 @@ try:
     # load test data
     pm.click('#hMore'); pm.wait_for_selector('#mTestData'); pm.click('#mTestData'); pm.wait_for_timeout(2000)
     st=pm.evaluate("()=>({mics:Object.keys(H.patch.mic).length,plans:Object.keys(H.plan).length,notes:H.notes.filter(n=>/^\\[TEST\\]/.test(n.text)).length,vo:(H.patch.src.VO||{}).ch})")
-    ok(st['mics']>=10 and st['plans']>=16 and st['notes']==5 and st['vo']=='19',f'test data loaded {st}')
-    ok(li.evaluate("H.notes.filter(n=>n.team==='LIGHTS'&&/TEST/.test(n.text)).length")==1,'Lights device received its test note')
+    ok(st['mics']>=10 and st['plans']>=16 and st['notes']==19 and st['vo']=='19',f'test data loaded {st}')
+    ok(li.evaluate("H.notes.filter(n=>n.team==='LIGHTS'&&/TEST/.test(n.text)).length")==8,'Lights device received its 8 test notes')
+    ok(pm.evaluate("H.notes.filter(n=>n.team==='SOUND'&&/TEST/.test(n.text)).length")==8,'Sound has 8 test notes')
+    pm.click('#hMore'); pm.wait_for_selector('#mTestData'); pm.click('#mTestData'); pm.wait_for_timeout(1500)
+    ok(pm.evaluate("H.notes.filter(n=>/^\\[TEST\\]/.test(n.text)).length")==19,'loading twice does not duplicate notes')
     ok(not pm.evaluate("'9-1' in H.plan"),'no plan time is set for the tech-test scene')
+    # movement lines are visually distinct and show the mover's mic for Sound/PM
+    mv=pm.evaluate("ITEMS.findIndex(i=>i.k==='dir'&&/^Gabriel enters/i.test(i.it.text))")
+    pm.evaluate(f"document.getElementById('g{mv}').scrollIntoView()"); pm.wait_for_timeout(300)
+    ok(pm.locator(f'#g{mv} .mv').count()==1 and 'MOVE' in pm.inner_text(f'#g{mv}'),'movement line carries a MOVE tag')
+    ok('Gabriel:' in pm.inner_text(f'#g{mv}') and 'Ch ' in pm.inner_text(f'#g{mv}'),'movement line shows the mover mic and channel to PM')
+    ok('Ch ' not in li.inner_text(f'#g{mv}') and li.locator(f'#g{mv} .mv').count()==1,'Lights sees MOVE but no mic chip')
+    col=pm.evaluate(f"getComputedStyle(document.getElementById('g{mv}')).borderLeftColor"); ok(col!='rgba(0, 0, 0, 0)' and col!='','movement has its own colour bar '+col)
 finally:
     srv.terminate()
 print('page errors:',errs); print(f'{sum(res)}/{len(res)} passed'); raise SystemExit(0 if all(res) and not errs else 1)
