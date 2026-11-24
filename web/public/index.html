@@ -56,18 +56,18 @@ button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}b
 .panel{display:flex;flex-direction:column;min-height:0;background:radial-gradient(130% 70% at 0% 0%,rgba(var(--pcr),.26),transparent 65%),radial-gradient(90% 60% at 100% 100%,rgba(var(--pcr),.12),transparent 70%),linear-gradient(165deg,rgba(var(--pcr),.10),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px -20px #000}
 .ph{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid rgba(var(--pcr),.28);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.7);background:linear-gradient(90deg,rgba(var(--pcr),.22),rgba(0,0,0,.25) 70%);flex:none}
 .ph .led{width:7px;height:7px;border-radius:50%;background:rgb(var(--pcr));box-shadow:0 0 10px rgb(var(--pcr))}
-#P-now{--pcr:124,140,255}#P-script{--pcr:176,107,255}#P-chat{--pcr:52,224,176}#P-team{--pcr:255,138,101}#P-time{--pcr:255,185,56}#P-notes{--pcr:255,122,184}.ph .cnt{margin-left:auto;color:var(--warn)}.ph #followBtn{margin-left:auto;text-transform:none;letter-spacing:0;min-height:28px;padding:2px 12px;font-size:12px}
+#P-mics{--pcr:76,180,255}#P-now{--pcr:124,140,255}#P-script{--pcr:176,107,255}#P-chat{--pcr:52,224,176}#P-team{--pcr:255,138,101}#P-time{--pcr:255,185,56}#P-notes{--pcr:255,122,184}.ph .cnt{margin-left:auto;color:var(--warn)}.ph #followBtn{margin-left:auto;text-transform:none;letter-spacing:0;min-height:28px;padding:2px 12px;font-size:12px}
 .pb{flex:1;min-height:0;overflow:auto;padding:12px;position:relative;-webkit-overflow-scrolling:touch}
 .pb .card{background:rgba(255,255,255,.035);backdrop-filter:none;-webkit-backdrop-filter:none}
 #P-chat .pb{display:flex;flex-direction:column;padding:0;overflow:hidden}#chatList{flex:1;min-height:0;overflow:auto;padding:12px}#composer{flex:none;padding:10px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.25)}
 /* phone / small: panels stacked in one scrolling page */
-#P-now{max-height:none}#P-script{height:72dvh}#P-chat{height:68dvh}#P-team,#P-time,#P-notes{max-height:70dvh}
+#P-now{max-height:none}#P-script{height:72dvh}#P-chat{height:68dvh}#P-team,#P-time,#P-notes,#P-mics{max-height:70dvh}
 @media (min-width:700px) and (max-width:999px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#P-script{grid-row:span 2;height:auto;min-height:72dvh}#P-chat{height:auto;min-height:60dvh}}
 /* wide screens: one control panel, every panel on screen at once */
 @media (min-width:1000px){
  #grid{overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"now script chat" "now script chat" "team script notes" "time script notes";align-content:stretch}
- #P-now{grid-area:now}#P-script{grid-area:script}#P-chat{grid-area:chat}#P-team{grid-area:team}#P-time{grid-area:time}#P-notes{grid-area:notes}
- .panel,#P-script,#P-chat,#P-team,#P-time,#P-notes{height:auto;max-height:none}
+ #P-now{grid-area:now}#P-script{grid-area:script}#P-chat{grid-area:chat}#P-mics{grid-area:mics}#P-team{grid-area:team}#P-time{grid-area:time}#P-notes{grid-area:notes}
+ .panel,#P-script,#P-chat,#P-team,#P-time,#P-notes,#P-mics{height:auto;max-height:none}
 }
 @media (max-width:699px){header{gap:8px;padding-left:12px;padding-right:12px}header .clock{font-size:21px}#hRole,#hSub,#cdot{display:none}header .live{font-size:11px;padding:3px 8px}header .t{font-size:15px}header .sp{font-size:13px}header .hl{flex:1 1 0}}
 .cue{display:inline-block;border-radius:8px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px;font-weight:700;color:#0a0b10;background:var(--mu)}
@@ -141,11 +141,12 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
     <button class="sm ic" id="hMore" aria-label="Settings and invite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <main id="grid">
-    <section class="panel" id="P-now"><div class="ph"><i class="led"></i><span>Now &amp; calls</span></div><div class="pb" id="t-now"></div></section>
+    <section class="panel" id="P-now"><div class="ph"><i class="led"></i><span id="nowT">Now &amp; calls</span></div><div class="pb" id="t-now"></div></section>
     <section class="panel" id="P-script"><div class="ph"><i class="led"></i><span>Script</span><button id="followBtn" class="pri sm" hidden>Jump to live ▼</button></div><div class="pb" id="t-script"></div></section>
     <section class="panel" id="P-chat"><div class="ph"><i class="led"></i><span>Chat</span></div><div class="pb" id="t-chat"><div id="chatList"></div><div id="composer"></div></div></section>
     <section class="panel" id="P-team"><div class="ph"><i class="led"></i><span>Teams</span></div><div class="pb" id="t-board"></div></section>
     <section class="panel" id="P-time"><div class="ph"><i class="led"></i><span>Timing</span></div><div class="pb" id="t-time"></div></section>
+    <section class="panel" id="P-mics" hidden><div class="ph"><i class="led"></i><span>Mics &amp; channels</span></div><div class="pb" id="t-mics"></div></section>
     <div id="noPanels" class="card" hidden style="grid-column:1/-1;text-align:center;padding:30px"><h2>All panels are hidden</h2><div class="mu">Open the gear (top right) and turn panels back on.</div></div>
     <section class="panel" id="P-notes"><div class="ph"><i class="led"></i><span>Notes</span><span class="cnt" id="nCount"></span></div><div class="pb" id="t-notes"></div></section>
   </main>
@@ -217,8 +218,8 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
           if (opts.onReset) opts.onReset(D);
           D.fired = {}; D.pos = -1; D.scene = null; D.visits = []; D.ready = {}; D.cd = null; D.show = { running: false, startedAt: null, endedAt: null };
           return [m, timingMsg(now), { t: 'readyall', ready: D.ready }, { t: 'cd', cd: null }];
-        case 'direct': {                                // PM/SM fires a script line: everyone's playhead moves and each team gets its cues
-          if (who.role !== 'PM' && who.role !== 'SM') return null;
+        case 'direct': {                                // the PM fires a script line: everyone's playhead moves and each team gets its cues
+          if (who.role !== 'PM') return null;
           if (!Number.isInteger(m.gi) || m.gi < 0 || m.gi > 9999) return null;
           const cues = (Array.isArray(m.cues) ? m.cues : []).slice(0, 12)
             .filter(c => c && typeof c.uid === 'string' && c.uid.length <= 40 && TEAMS.includes(c.team)).map(c => ({ uid: c.uid, team: c.team }));
@@ -229,7 +230,7 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
           return ev;
         }
         case 'cd': {                                    // shared countdown; endsAt is on the server/Ably clock so every device agrees
-          if (who.role !== 'PM' && who.role !== 'SM') return null;
+          if (who.role !== 'PM') return null;
           if (m.op === 'cancel') { if (!D.cd) return null; D.cd = null; return [{ t: 'cd', cd: null }]; }
           if (m.op !== 'start') return null;
           const sec = Number.isFinite(m.sec) ? Math.min(600, Math.max(1, Math.round(m.sec))) : 10;
@@ -2662,7 +2663,7 @@ const LS=new Proxy(localStorage,{get:(t,k)=>t.getItem((window.HUB_NS||'')+k),set
 let ID={};try{ID=JSON.parse(LS.hbccHub||'{}')}catch(e){}
 if(!ID.cid){ID.cid='h'+Math.random().toString(36).slice(2,9)}
 const saveID=()=>LS.hbccHub=JSON.stringify(ID);
-const isTeam=()=>TEAMS.includes(ID.role),isBoss=()=>ID.role==='PM'||ID.role==='SM';
+const isTeam=()=>TEAMS.includes(ID.role),isBoss=()=>ID.role==='PM'||ID.role==='SM',isPM=()=>ID.role==='PM';
 const ABLY=window.HUB_MODE==='ably';
 
 /* ---------- state ---------- */
@@ -2788,14 +2789,15 @@ function onPos(){
   renderSoft();
   if(follow)setTimeout(scrollLive,30);
 }
-const PANELS=[['Now','now','Now & calls'],['Script','script','Script'],['Chat','chat','Chat'],['Notes','notes','Notes'],['Team','team','Teams'],['Time','time','Timing']];
+const PANELS=[['Now','now','Now & calls'],['Script','script','Script'],['Chat','chat','Chat'],['Notes','notes','Notes'],['Team','team','Teams'],['Time','time','Timing'],['Mics','mics','Mics & channels']];
+const myPanels=()=>PANELS.filter(([n])=>n!=='Mics'||ID.role==='SOUND'||isBoss());
 function applyPanels(){
   document.documentElement.style.setProperty('--cz',LS.hbccCz||'1.5');
-  const on={};PANELS.forEach(([n,k])=>{on[k]=LS['hbccNo'+n]!=='1';$('#P-'+k).hidden=!on[k]});
+  const on={};PANELS.forEach(([n,k])=>{on[k]=n==='Mics'?micWanted():LS['hbccNo'+n]!=='1';$('#P-'+k).hidden=!on[k]});
   hTms();
   // wide-screen layout: rebuild the grid from whichever panels are visible (3 columns: now/team/time | script | chat/notes)
   const rows3=a=>{const w=a.length===1?[4]:a.length===2?[2,2]:[2,1,1],r=[];a.forEach((k,i)=>{for(let j=0;j<w[i];j++)r.push(k)});return r};
-  const left=['now','team','time'].filter(k=>on[k]),right=['chat','notes'].filter(k=>on[k]),cols=[];
+  const left=['now','team','time'].filter(k=>on[k]),right=['mics','chat','notes'].filter(k=>on[k]),cols=[];
   if(left.length)cols.push({w:'minmax(0,1fr)',r:rows3(left)});
   if(on.script)cols.push({w:'minmax(0,1.25fr)',r:Array(4).fill('script')});
   if(right.length)cols.push({w:'minmax(0,1fr)',r:rows3(right)});
@@ -2813,7 +2815,7 @@ function put(el,h){if(!el||el._h===h)return false;el._h=h;el.innerHTML=h;return 
 function renderAll(soft){
   renderHeader();renderOverlay();watchTeam();
   if(soft&&ctxLock())return;
-  [rNow,rChat,rScript,rBoard,rTime,rNotes].forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});
+  [rNow,rChat,rScript,rBoard,rTime,rNotes,rMics].forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});
 }
 const ctxLock=()=>$('#sheet').classList.contains('on');
 function renderHeader(){
@@ -2849,15 +2851,16 @@ function rNow(){
     else if(it.k==='say')cur=`<span class="mu sm-t">${E(it.it.who)}</span><br>${E(it.it.text)}`;
     else if(it.k==='dir'||it.k==='seg')cur=`<i class="mu">${E(it.it.text)}</i>`;
     else cur=it.it.cues.map(c=>`${cueChip(c,H.fired[c.uid])} ${E(c.text)}`).join('<br>')}
-  let h=`<div class="card nowcard"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
+  const showNow=!isTeam()&&!isBoss()||isPM();
+  $('#nowT').textContent=isPM()?'Now & calls':ID.role==='SM'?'Stage & calls':isTeam()?'Your cues':'Now';
+  let h=showNow?`<div class="card nowcard"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
    <div style="text-align:right"><div class="big js-act" data-k="${k||''}" style="font-size:24px">${fmt(ac)}</div><div class="mu sm-t">${pl?'planned '+fmt(pl):'no plan set'}</div></div></div>
    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${cur}</div>
-   ${H.scene&&H.scene!==k?`<div class="chip" style="margin-top:8px;border-color:var(--PM)">PM highlight: ${E(sName(H.scene))}</div>`:''}</div>`;
-  if(isBoss())h+=dirCard();
+   ${H.scene&&H.scene!==k?`<div class="chip" style="margin-top:8px;border-color:var(--PM)">PM highlight: ${E(sName(H.scene))}</div>`:''}</div>`:'';
+  if(isPM())h+=dirCard();
   h+=ppCard();
   if(isTeam())h+=taskCard(ID.role,'Your next cue');
   else if(ID.role==='SM')h+=taskCard('STAGE','Next on stage');
-  if(ID.role==='SOUND'||isBoss())h+=micCard();
   if(isTeam()){
     const r=H.ready[ID.role]||{s:'none'};
     h+=`<h3>Tell the stage manager</h3><div class="row">
@@ -2866,9 +2869,9 @@ function rNow(){
   }
   if(isBoss()){
     h+=`<h3>Calls</h3>${standbyBoard()}<div class="row" style="margin-top:8px"><button class="pri grow" id="bSb">Stand by…</button><button class="ok grow" id="bGo">GO</button></div>
-    <div class="q" style="margin-top:8px">${['HOLD','5 MINUTES','PLACES','CLEAR STAGE','THANK YOU'].map(x=>`<button data-call="${x}">${x[0]+x.slice(1).toLowerCase()}</button>`).join('')}</div>`;
+    <div class="q" style="margin-top:8px">${['HOLD','5 MINUTES','PLACES','CLEAR STAGE','THANK YOU'].map(x=>`<button data-call="${x}">${x[0]+x.slice(1).toLowerCase()}</button>`).join('')}</div>
+    <h3>Crew online</h3>${crewChips()}`;
   }
-  h+=`<h3>Crew online</h3>${crewChips()}`;
   put(el,h);
 }
 function statusText(s){return {ready:'Ready',notready:'Not ready',help:'Needs help',none:'No status',waiting:'Waiting…'}[s]||s}
@@ -3084,7 +3087,7 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-nt]');if(
 
 /* ----- DIRECTOR: fire script lines + shared countdown (PM / SM) ----- */
 let ARM=null,lastFire=0,cdLast='',cdBeep='',dbT=0;
-const dirOn=()=>isBoss()&&(LS.hbccDir==null?ID.role==='PM':LS.hbccDir==='1');
+const dirOn=()=>isPM()&&LS.hbccDir!=='0';
 const cdDef=()=>{const n=+(LS.hbccCd||10);return n>=1&&n<=600?Math.round(n):10};
 const short=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
 function armIdx(){if(!ITEMS.length)return -1;if(ARM!=null&&ARM>=0&&ARM<ITEMS.length)return ARM;return Math.min(ITEMS.length-1,H.pos>=0?H.pos+1:0)}
@@ -3108,7 +3111,7 @@ function dirCard(){
    <div class="row" style="margin-top:8px"><button class="sm" id="dTog">${on?'Director mode: ON':'Director mode: OFF'}</button></div></div>`;
 }
 function fireItem(gi){
-  if(!isBoss()||gi==null||gi<0||gi>=ITEMS.length)return;
+  if(!isPM()||gi==null||gi<0||gi>=ITEMS.length)return;
   if(Date.now()-lastFire<500)return;lastFire=Date.now();unlockAudio();
   const it=ITEMS[gi],cues=it.k==='cue'?it.it.cues.map(c=>({uid:c.uid,team:c.team})):[];
   post({t:'direct',gi,cues});ARM=gi+1<ITEMS.length?gi+1:null;toast('Fired: '+short(itemLabel(gi),40));renderAll();
@@ -3140,9 +3143,9 @@ function renderCd(){
   const ov=$('#cdOv'),c=H.cd;
   if(!c||$('#app').hidden||c.endsAt-now()<-2500){if(cdLast||ov.className){cdLast='';ov.className='';ov.innerHTML=''}return}
   const rem=Math.ceil((c.endsAt-now())/1000),go=rem<=0,cls=go?'go':rem<=3?'crit':rem<=5?'warn':'',txt=go?'GO':String(rem);
-  const sig=c.id+'|'+isBoss();
+  const sig=c.id+'|'+isPM();
   if(sig!==cdLast){cdLast=sig;   // build the box once per countdown; afterwards only the digits change, so buttons never move under a finger
-    ov.innerHTML=`<div class="box">${c.label?`<div class="l">${E(c.label)}</div>`:''}<div class="n"></div>${isBoss()?'<button class="bad" id="cdStop">Stop countdown</button>':''}</div>`}
+    ov.innerHTML=`<div class="box">${c.label?`<div class="l">${E(c.label)}</div>`:''}<div class="n"></div>${isPM()?'<button class="bad" id="cdStop">Stop countdown</button>':''}</div>`}
   const cn='on '+cls;if(ov.className!==cn)ov.className=cn;
   const n=ov.querySelector('.n');if(n.textContent!==txt)n.textContent=txt;
   const sb=ov.querySelector('#cdStop');if(sb&&sb.hidden!==go)sb.hidden=go;
@@ -3195,12 +3198,14 @@ function micCard(){
   for(let i=Math.max(H.pos,0)+(H.pos>=0?1:0);i<ITEMS.length&&i<Math.max(H.pos,0)+16&&up.length<5;i++){const it=ITEMS[i];if(it.k==='say'&&it.it.who!==now&&!up.some(u=>u.w===it.it.who))up.push({w:it.it.who,gi:i})}
   const sc=ID.role==='SOUND'?['SOUND','MUSIC']:['SOUND','MUSIC'],next=sc.map(t=>cueAhead(t)[0]).filter(Boolean).sort((a,b)=>a.gi-b.gi).slice(0,3);
   const canEdit=ID.role==='SOUND'||isBoss();
-  return `<h3>Mics &amp; channels</h3><div class="card">
+  return `<div class="card" style="margin:0">
    ${now?`<div class="mu sm-t">Speaking now</div><div class="mrow"><b>${E(now)}</b>${micChips(now)}</div>`:'<div class="mu sm-t">Nobody speaking yet.</div>'}
    ${up.length?`<div class="mu sm-t" style="margin-top:8px">Up next</div>${up.map(u=>`<div class="mrow"><b>${E(u.w)}</b>${micChips(u.w)}<span class="mu sm-t">${u.gi-Math.max(H.pos,0)} lines</span></div>`).join('')}`:''}
    ${next.length?`<div class="mu sm-t" style="margin-top:8px">Playback from</div>${next.map(c=>{const sr=(H.patch.src||{})[srcOf(c)]||{};return `<div class="mrow">${cueChip(c)}<span class="sm-t grow">${E(short(c.text,50))}</span>${sr.ch?`<span class="chip">Ch ${E(sr.ch)}</span>`:'<span class="chip mu">no channel set</span>'}</div>`}).join('')}`:''}
    ${canEdit?'<div class="row" style="margin-top:10px"><button class="sm" id="patchOpen">Edit mics &amp; channels</button></div>':''}</div>`;
 }
+const micWanted=()=>ID.role==='SOUND'?LS.hbccNoMics!=='1':isBoss()?LS.hbccNoMics==='0':false;   // sound sees it by default; PM/SM can switch it on; others never
+function rMics(){put($('#t-mics'),micWanted()?micCard():'')}
 function patchSheet(){
   const mic=H.patch.mic||{},src=H.patch.src||{};
   openSheet(`<h2>Mics &amp; channels</h2><div class="mu sm-t" style="margin-bottom:8px">Fill in once. Everyone on the sound side sees it, and it is kept for the show.</div>
@@ -3247,7 +3252,7 @@ function rMore(){
    <label class="tg" style="margin-top:10px"><input type="checkbox" id="mMute" ${LS.hbccMute==='1'?'checked':''}> Mute alert sounds (vibration stays)</label>
    <div class="row"><button class="pri" id="mSave">Save</button><button id="mTest">Test alert</button></div></div>
    <div class="card"><h2>Panels</h2><div class="mu sm-t" style="margin-bottom:6px">Show or hide panels on this device. The rest of the screen expands to fill the space.</div>
-    ${PANELS.map(([n,k,l])=>`<label class="tg"><input type="checkbox" id="mp${n}" ${LS['hbccNo'+n]==='1'?'':'checked'}> ${l}</label>`).join('')}
+    ${myPanels().map(([n,k,l])=>`<label class="tg"><input type="checkbox" id="mp${n}" ${(n==='Mics'?micWanted():LS['hbccNo'+n]!=='1')?'checked':''}> ${l}</label>`).join('')}
     <div class="row"><button class="sm" id="mpAllOff">Hide all</button><button class="sm" id="mpAllOn">Show all</button></div>
     <div class="mu sm-t" style="margin:10px 0 6px">Cue size</div><div class="row">${[['1.2','Medium'],['1.5','Large'],['1.9','Extra large']].map(([v,l])=>`<button class="sm ${(LS.hbccCz||'1.5')===v?'pri':''}" data-cz="${v}">${l}</button>`).join('')}</div></div>
    <div class="card"><h2>Invite the crew</h2><div id="qrBox" class="mu">Loading…</div></div>
@@ -3260,10 +3265,10 @@ function rMore(){
    <div class="card"><button id="mOut">Leave / change PIN</button></div>`;
   if(ABLY){INFO={pin:ID.pin,port:'',ips:[],url:location.origin+'/?pin='+encodeURIComponent(ID.pin)};qrInto($('#qrBox'),INFO)}
   else if(!INFO)fetch('/info?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(i=>{INFO=i;qrInto($('#qrBox'),i)}).catch(()=>{});else qrInto($('#qrBox'),INFO);
-  $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';PP=null;ppProbe();toast('Saved');renderAll()};
-  PANELS.forEach(([n])=>{$('#mp'+n).onchange=e=>{LS['hbccNo'+n]=e.target.checked?'0':'1';applyPanels()}});
-  $('#mpAllOff').onclick=()=>{PANELS.forEach(([n])=>{LS['hbccNo'+n]='1';$('#mp'+n).checked=false});applyPanels()};
-  $('#mpAllOn').onclick=()=>{PANELS.forEach(([n])=>{LS['hbccNo'+n]='0';$('#mp'+n).checked=true});applyPanels()};
+  $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';PP=null;ppProbe();applyPanels();toast('Saved');renderAll()};
+  myPanels().forEach(([n])=>{$('#mp'+n).onchange=e=>{LS['hbccNo'+n]=e.target.checked?'0':'1';applyPanels()}});
+  $('#mpAllOff').onclick=()=>{myPanels().forEach(([n])=>{LS['hbccNo'+n]='1';$('#mp'+n).checked=false});applyPanels()};
+  $('#mpAllOn').onclick=()=>{myPanels().forEach(([n])=>{LS['hbccNo'+n]='0';$('#mp'+n).checked=true});applyPanels()};
   $$('[data-cz]').forEach(b=>b.onclick=()=>{LS.hbccCz=b.dataset.cz;applyPanels();$$('[data-cz]').forEach(x=>x.classList.toggle('pri',x===b))});
   $('#mTest').onclick=()=>{unlockAudio();beep('alert');toast('That was the alert sound')};
   $('#mOut').onclick=()=>{ID.pin='';saveID();showLogin('')};

@@ -41,8 +41,8 @@
           if (opts.onReset) opts.onReset(D);
           D.fired = {}; D.pos = -1; D.scene = null; D.visits = []; D.ready = {}; D.cd = null; D.show = { running: false, startedAt: null, endedAt: null };
           return [m, timingMsg(now), { t: 'readyall', ready: D.ready }, { t: 'cd', cd: null }];
-        case 'direct': {                                // PM/SM fires a script line: everyone's playhead moves and each team gets its cues
-          if (who.role !== 'PM' && who.role !== 'SM') return null;
+        case 'direct': {                                // the PM fires a script line: everyone's playhead moves and each team gets its cues
+          if (who.role !== 'PM') return null;
           if (!Number.isInteger(m.gi) || m.gi < 0 || m.gi > 9999) return null;
           const cues = (Array.isArray(m.cues) ? m.cues : []).slice(0, 12)
             .filter(c => c && typeof c.uid === 'string' && c.uid.length <= 40 && TEAMS.includes(c.team)).map(c => ({ uid: c.uid, team: c.team }));
@@ -53,7 +53,7 @@
           return ev;
         }
         case 'cd': {                                    // shared countdown; endsAt is on the server/Ably clock so every device agrees
-          if (who.role !== 'PM' && who.role !== 'SM') return null;
+          if (who.role !== 'PM') return null;
           if (m.op === 'cancel') { if (!D.cd) return null; D.cd = null; return [{ t: 'cd', cd: null }]; }
           if (m.op !== 'start') return null;
           const sec = Number.isFinite(m.sec) ? Math.min(600, Math.max(1, Math.round(m.sec))) : 10;
