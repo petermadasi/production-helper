@@ -33,9 +33,9 @@ try:
     ok(st['pos']==gi,'server playhead moved to the fired line')
     ok(uid in st['fired'],'cue marked fired on the server')
     li.wait_for_timeout(300)
-    ok(li.locator('#dirBanner.on').count()==1 and 'your cue' in li.inner_text('#dirBanner').lower(),'Lights sees YOUR CUE banner')
-    ok(cam.locator('#dirBanner.on').count()==1 and 'your cue' not in cam.inner_text('#dirBanner').lower(),'Camera sees the line but not a team cue')
-    ok(so.locator('#dirBanner.on').count()==1 and 'your cue' not in so.inner_text('#dirBanner').lower(),'Sound (no cue on this line) sees the line only')
+    ok(li.locator('#dirBanner.on').count()==0 and li.evaluate('()=>H.pos')==gi,'No pop-up for Lights; playhead follows')
+    ok(cam.locator('#dirBanner.on').count()==0,'Camera gets no pop-up')
+    ok(so.locator('#dirBanner.on').count()==0,'Sound gets no pop-up')
     ok(li.locator('.ln.cur').count()==1,'Lights script follows the playhead')
     # countdown: default 10, change to 7 with a label
     pm.click('#dCd'); pm.wait_for_selector('#cdSec')

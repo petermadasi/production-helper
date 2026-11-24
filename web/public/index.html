@@ -105,6 +105,8 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
 .tm.amber{background:rgba(255,185,56,.14)}.tm.go{background:rgba(61,220,151,.18)}
 .mrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}.mrow b{min-width:110px}
 .ln.armed,.sc.armed{outline:2px dashed var(--PM);outline-offset:-2px}
+.tcol .big2{font-size:calc(16px*var(--cz));margin-top:0;opacity:.9;font-weight:600}#P-now .soon{background:#ff3b3b;color:#fff;font-weight:800;letter-spacing:1.4px;font-size:13px;border-radius:10px 10px 0 0;padding:6px 12px;margin-top:6px}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tcol+.tcol{border-left:1px solid var(--line);padding-left:12px}.tk{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
 #dirBanner{position:fixed;top:max(64px,calc(env(safe-area-inset-top) + 56px));left:50%;transform:translateX(-50%);width:min(720px,94vw);z-index:45;display:none;border-radius:20px;padding:14px 18px;border:2px solid var(--line);background:rgba(10,10,16,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px -10px #000;cursor:pointer}
 #dirBanner.on{display:block}#dirBanner .k{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu)}#dirBanner .b{font-size:min(6.5vw,28px);font-weight:800;line-height:1.2;margin-top:4px;word-break:break-word}
 #cdOv{position:fixed;inset:0;z-index:55;display:none;align-items:flex-start;justify-content:center;padding-top:10vh;pointer-events:none;background:rgba(0,0,0,.4)}#cdOv.on{display:flex}
@@ -2878,7 +2880,7 @@ function statusText(s){return {ready:'Ready',notready:'Not ready',help:'Needs he
 function online(){const t=Date.now(),a=[];if(ID.role)a.push({id:ID.cid,role:ID.role,name:ID.name,dev:'hub',ts:t});Object.entries(H.peers).forEach(([id,p])=>{if(t-p.ts<(ABLY?45000:11000)&&id!==ID.cid)a.push({id,...p})});return a}
 function crewChips(){
   const o=online();
-  return `<div class="row">`+[...ROLEOPT].map(r=>{const n=o.filter(x=>x.role===r).length;return `<span class="chip" style="opacity:${n?1:.45};border-color:${n?col(r):'var(--line)'}"><span class="dot ${n?'on':''}"></span>${NAME[r]} ${n||''}</span>`}).join('')+`</div>`;
+  return `<div class="row">`+[...ROLEOPT].map(r=>{const n=o.filter(x=>x.role===r).length;return `<span class="chip" style="opacity:${n?1:.45};border-color:${n?col(r):'var(--line)'}"><span class="dot ${n?'on':''}"></span>${NAME[r]}${n?' · '+E(o.filter(x=>x.role===r).map(x=>x.name||'?').join(', ')):''}</span>`}).join('')+`</div>`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -3130,13 +3132,7 @@ function cdSheet(){
 const on_label=a=>a>=0&&dirOn()?'Next: '+short(itemLabel(a),45):'';
 function showDirect(m){
   if(m.cid===ID.cid)return;
-  const el=$('#dirBanner'),mine=isTeam()?(m.cues||[]).filter(c=>c.team===ID.role):[];
-  let h,ms=4500;
-  if(mine.length){const cs=mine.map(c=>CUEBY[c.uid]).filter(Boolean);
-    el.style.borderColor=col(ID.role);ms=9000;
-    h=`<div class="k" style="color:${col(ID.role)}">Your cue · fired by ${E(NAME[m.role]||'')}</div><div class="b">${cs.length?cs.map(c=>cueChip(c)+' '+E(c.text)).join('<br>'):'Go ahead with your cue'}</div>`;beep('standby')}
-  else{el.style.borderColor='var(--line)';h=`<div class="k">${E(itemKind(m.gi))} · ${E(NAME[m.role]||'')}</div><div class="b">${E(short(itemLabel(m.gi),140))}</div>`}
-  el.innerHTML=h;el.className='on';clearTimeout(dbT);dbT=setTimeout(()=>el.className='',ms);
+  if(isTeam()&&(m.cues||[]).some(c=>c.team===ID.role))beep('standby');   // sound only; the cue card shows the rest, no pop-up
 }
 $('#dirBanner').onclick=()=>{$('#dirBanner').className=''};
 function renderCd(){
@@ -3167,10 +3163,13 @@ function cueAhead(t,n){if(!TEAMCUES[t])return [];const from=Math.max(H.pos,0);re
 function cueDist(c){return c.gi-Math.max(H.pos,0)}
 function cueState(c){if(!c||H.pos<0)return '';const d=cueDist(c);return d<=1?'go':d<=AMBER?'amber':''}
 function taskCard(t,title){
-  const cs=cueAhead(t,3),c=cs[0],st=cueState(c),d=c?cueDist(c):0;
+  const cs=cueAhead(t,2),c=cs[0],n=cs[1],st=cueState(c),d=c?cueDist(c):0;
   const lab=st==='go'?(d<=0?'GO NOW':'GO · YOU’RE NEXT'):st==='amber'?'STAND BY · '+d+' lines away':'';
-  return `<h3>${E(title)}</h3><div class="card tcard tstate ${st}" style="border-left-color:${col(t)};padding:10px 12px">${lab?`<div class="tlab">${lab}</div>`:''}
-   ${c?cs.map((x,i)=>i?`<div class="big2"><span class="mu">Then</span> ${cueChip(x)} ${E(x.text)}</div>`:`<div class="mu sc1">${E(sName(sceneKeyAt(x.gi)))}</div><div class="big1">${cueChip(x)} ${E(x.text)}</div>`).join(''):'<span class="mu">No cues left</span>'}</div>`;
+  const soon=c&&d>1&&d<=3?`<div class="soon">COMING UP NEXT · ${d} lines</div>`:'';
+  const cur=c?`<div class="mu sc1">${E(sName(sceneKeyAt(c.gi)))}</div><div class="big1">${cueChip(c)} ${E(c.text)}</div>`:'<span class="mu">No cues left</span>';
+  const nxt=n?`<div class="mu sc1">${E(sName(sceneKeyAt(n.gi)))}</div><div class="big2">${cueChip(n)} ${E(n.text)}</div>`:'<span class="mu">Nothing after this</span>';
+  return `<h3>${E(title)}</h3>${soon}<div class="card tcard tstate ${st}" style="border-left-color:${col(t)};padding:10px 12px">${lab?`<div class="tlab">${lab}</div>`:''}
+   <div class="tcols"><div class="tcol"><div class="tk">Now</div>${cur}</div><div class="tcol"><div class="tk">Next</div>${nxt}</div></div></div>`;
 }
 let LASTST=null;
 function watchTeam(){
