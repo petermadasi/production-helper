@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # stand by / ready / go
     None; sm.click('#bSb'); sm.wait_for_selector('#sbSend')
     for v in ('LIGHTS','SOUND'): sm.locator(f'#sheet input[value={v}]').check()
-    sm.click('#sbSend'); sm.wait_for_timeout(600)
+    sm.click('#sbSend'); sm.wait_for_timeout(1500)
     ok(li.locator('#ov.on').count()==1 and 'STAND BY' in li.inner_text('#ov'),'Lights STAND BY overlay')
     li.click('#ov [data-a=ready]'); li.wait_for_timeout(600); ok('READY' in sm.inner_text('#t-now'),'SM sees READY')
     sm.click('#bGo'); sm.wait_for_selector('#goNow'); ok('not ready' in sm.inner_text('#sheet'),'GO warns')

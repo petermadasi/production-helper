@@ -5,7 +5,7 @@
 <title>HBCC Production Hub</title>
 <style>
 :root{--bg:#000;--p1:rgba(255,255,255,.045);--p2:rgba(255,255,255,.08);--line:rgba(255,255,255,.10);--tx:#f4f5f8;--mu:#8e94a3;--ok:#3ddc97;--bad:#ff5c6c;--warn:#ffb938;--acc:#7c8cff;--acc2:#b06bff;
---LIGHTS:#ffc53d;--SOUND:#4cb4ff;--MUSIC:#c08bff;--PROJ:#34e0b0;--STAGE:#ff8a65;--SM:#d6dae4;--PM:#ff7ab8;--CAM:#6ee7ff;--VIEW:#8e94a3;--FREE:#8e94a3;--r:18px}
+--LIGHTS:#ffc53d;--SOUND:#4cb4ff;--MUSIC:#c08bff;--PROJ:#34e0b0;--STAGE:#ff8a65;--SM:#d6dae4;--PM:#ff7ab8;--pcr:124,140,255;--CAM:#6ee7ff;--VIEW:#8e94a3;--FREE:#8e94a3;--r:18px}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -50,9 +50,10 @@ header .hl{flex:1;min-width:0}header .t{font-weight:700;white-space:nowrap;overf
 header .clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;padding:0 6px}
 button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}button.ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #grid{flex:1;min-height:0;overflow:auto;display:grid;gap:12px;padding:12px;grid-template-columns:minmax(0,1fr);align-content:start}
-.panel{display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px -20px #000}
-.ph{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu);background:rgba(0,0,0,.25);flex:none}
-.ph .led{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}.ph .cnt{margin-left:auto;color:var(--warn)}.ph #followBtn{margin-left:auto;text-transform:none;letter-spacing:0;min-height:28px;padding:2px 12px;font-size:12px}
+.panel{display:flex;flex-direction:column;min-height:0;background:radial-gradient(130% 70% at 0% 0%,rgba(var(--pcr),.26),transparent 65%),radial-gradient(90% 60% at 100% 100%,rgba(var(--pcr),.12),transparent 70%),linear-gradient(165deg,rgba(var(--pcr),.10),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px -20px #000}
+.ph{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid rgba(var(--pcr),.28);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.7);background:linear-gradient(90deg,rgba(var(--pcr),.22),rgba(0,0,0,.25) 70%);flex:none}
+.ph .led{width:7px;height:7px;border-radius:50%;background:rgb(var(--pcr));box-shadow:0 0 10px rgb(var(--pcr))}
+#P-now{--pcr:124,140,255}#P-script{--pcr:176,107,255}#P-chat{--pcr:52,224,176}#P-team{--pcr:255,138,101}#P-time{--pcr:255,185,56}#P-notes{--pcr:255,122,184}.ph .cnt{margin-left:auto;color:var(--warn)}.ph #followBtn{margin-left:auto;text-transform:none;letter-spacing:0;min-height:28px;padding:2px 12px;font-size:12px}
 .pb{flex:1;min-height:0;overflow:auto;padding:12px;position:relative;-webkit-overflow-scrolling:touch}
 .pb .card{background:rgba(255,255,255,.035);backdrop-filter:none;-webkit-backdrop-filter:none}
 #P-chat .pb{display:flex;flex-direction:column;padding:0;overflow:hidden}#chatList{flex:1;min-height:0;overflow:auto;padding:12px}#composer{flex:none;padding:10px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.25)}
@@ -64,9 +65,7 @@ button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}b
  #grid{overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"now script chat" "now script chat" "team script notes" "time script notes";align-content:stretch}
  #P-now{grid-area:now}#P-script{grid-area:script}#P-chat{grid-area:chat}#P-team{grid-area:team}#P-time{grid-area:time}#P-notes{grid-area:notes}
  .panel,#P-script,#P-chat,#P-team,#P-time,#P-notes{height:auto;max-height:none}
- #grid.nc{grid-template-areas:"now script notes" "now script notes" "team script notes" "time script notes"}
- #grid.nn{grid-template-areas:"now script chat" "now script chat" "team script chat" "time script chat"}
- #grid.nc.nn{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"now script" "now script" "team script" "time script"}
+}
 }
 @media (max-width:699px){header .clock{font-size:21px}#hRole{display:none}}
 .cue{display:inline-block;border-radius:8px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px;font-weight:700;color:#0a0b10;background:var(--mu)}
@@ -2577,8 +2576,15 @@ function onPos(){
   renderSoft();
   if(follow)setTimeout(scrollLive,30);
 }
-function applyPanels(){const nc=LS.hbccNoChat==='1',nn=LS.hbccNoNotes==='1';
-  $('#grid').classList.toggle('nc',nc);$('#grid').classList.toggle('nn',nn);$('#P-chat').hidden=nc;$('#P-notes').hidden=nn}
+function applyPanels(){
+  const off={chat:LS.hbccNoChat==='1',notes:LS.hbccNoNotes==='1',team:LS.hbccNoTeam==='1'};
+  $('#P-chat').hidden=off.chat;$('#P-notes').hidden=off.notes;$('#P-team').hidden=off.team;
+  // wide-screen layout: rebuild the grid areas from whatever panels are visible
+  const L=off.team?['now','now','time','time']:['now','now','team','time'],R=off.chat&&off.notes?null:off.chat?['notes','notes','notes','notes']:off.notes?['chat','chat','chat','chat']:['chat','chat','notes','notes'];
+  const rows=[0,1,2,3].map(i=>'"'+L[i]+' script'+(R?' '+R[i]:'')+'"').join(' ');
+  let st=$('#dynGrid');if(!st){st=document.createElement('style');st.id='dynGrid';document.head.appendChild(st)}
+  st.textContent='@media (min-width:1000px){#grid{grid-template-areas:'+rows+';grid-template-columns:'+(R?'minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)':'minmax(0,1fr) minmax(0,1.25fr)')+'}}';
+}
 function showApp(){$('#login').hidden=true;$('#app').hidden=false;applyPanels()}
 function showLogin(err){
   if(es){es.close();es=null}
@@ -2922,7 +2928,7 @@ function rMore(){
    <label class="tg" style="margin-top:10px"><input type="checkbox" id="mMute" ${LS.hbccMute==='1'?'checked':''}> Mute alert sounds (vibration stays)</label>
    <div class="row"><button class="pri" id="mSave">Save</button><button id="mTest">Test alert</button></div></div>
    <div class="card"><h2>Panels</h2><div class="mu sm-t" style="margin-bottom:6px">Show or hide panels on this device. The rest of the screen expands to fill the space.</div>
-    <label class="tg"><input type="checkbox" id="mpChat" ${LS.hbccNoChat==='1'?'':'checked'}> Chat</label><label class="tg"><input type="checkbox" id="mpNotes" ${LS.hbccNoNotes==='1'?'':'checked'}> Notes</label></div>
+    <label class="tg"><input type="checkbox" id="mpChat" ${LS.hbccNoChat==='1'?'':'checked'}> Chat</label><label class="tg"><input type="checkbox" id="mpNotes" ${LS.hbccNoNotes==='1'?'':'checked'}> Notes</label><label class="tg"><input type="checkbox" id="mpTeam" ${LS.hbccNoTeam==='1'?'':'checked'}> Teams</label></div>
    <div class="card"><h2>Invite the crew</h2><div id="qrBox" class="mu">Loading…</div></div>
    <div class="card"><h2>Show tools</h2><div class="row">
      ${ABLY?`<button data-ab="report">Show report</button><button data-ab="export">Download data</button>`:`<a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Show report</button></a>
@@ -2935,6 +2941,7 @@ function rMore(){
   $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';toast('Saved');renderAll()};
   $('#mpChat').onchange=e=>{LS.hbccNoChat=e.target.checked?'0':'1';applyPanels()};
   $('#mpNotes').onchange=e=>{LS.hbccNoNotes=e.target.checked?'0':'1';applyPanels()};
+  $('#mpTeam').onchange=e=>{LS.hbccNoTeam=e.target.checked?'0':'1';applyPanels()};
   $('#mTest').onclick=()=>{unlockAudio();beep('alert');toast('That was the alert sound')};
   $('#mOut').onclick=()=>{ID.pin='';saveID();showLogin('')};
   if(isBoss()){$('#mReset').onclick=()=>{if(confirm('Reset the show for EVERYONE (cue progress, playhead, timing)?'))post({t:'reset'})};$('#mClr').onclick=()=>{if(confirm('Clear all chat messages?'))post({t:'clearmsgs'})}}

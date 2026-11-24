@@ -68,6 +68,10 @@ try:
     pm.reload(); pm.wait_for_selector('#app:not([hidden])'); ok(pm.locator('#P-chat').is_hidden(),'hidden setting survives reload')
     pm.click('#hMore'); pm.wait_for_selector('#mpChat'); pm.check('#mpChat'); pm.click('#mClose'); pm.wait_for_timeout(300)
     ok(pm.locator('#P-chat').is_visible() and pm.locator('#P-notes').is_hidden(),'Chat back, Notes still hidden')
+    pm.click('#hMore'); pm.wait_for_selector('#mpTeam'); pm.uncheck('#mpTeam'); pm.click('#mClose'); pm.wait_for_timeout(300)
+    ok(pm.locator('#P-team').is_hidden() and pm.locator('#P-time').bounding_box()['height']>200,'Teams hidden; Timing grows into the space')
+    pm.click('#hMore'); pm.wait_for_selector('#mpTeam'); pm.check('#mpTeam'); pm.click('#mClose'); pm.wait_for_timeout(300)
+    ok(pm.locator('#P-team').is_visible(),'Teams back')
     pm.screenshot(path='/tmp/director_pm.png'); li.screenshot(path='/tmp/director_lights.png')
 finally:
     srv.terminate()
