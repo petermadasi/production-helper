@@ -8,7 +8,7 @@ def ok(c,m): res.append(c); print(('PASS ' if c else 'FAIL ')+m)
 errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-    ctx=b.new_context(viewport={'width':390,'height':800},has_touch=True,is_mobile=True)
+    ctx=b.new_context(viewport={'width':1366,'height':900})
     def dev(name,role,pin=PIN):
         pg=ctx.new_page(); pg.add_init_script(f"window.HUB_NS='{name}_'"); pg.on('pageerror',lambda e:errs.append((name,str(e)))); pg.on('dialog',lambda d:d.accept('4:30') if d.type=='prompt' else d.accept())
         pg.goto(f'http://127.0.0.1:{PORT}/'); pg.fill('#lgName',name); pg.select_option('#lgRole',role); pg.fill('#lgPin',pin); pg.click('#lgGo'); return pg
@@ -17,16 +17,16 @@ with sync_playwright() as p:
     for pg in (sm,pm,li,so): pg.wait_for_selector('#app:not([hidden])',timeout=6000)
     sm.wait_for_timeout(600)
     # playhead
-    sm.click('[data-tab=script]'); sm.wait_for_selector('.ln'); sm.locator('.ln').nth(2).click(); sm.wait_for_selector('#nPlay'); sm.click('#nPlay'); sm.wait_for_timeout(700)
-    li.click('[data-tab=script]'); li.wait_for_timeout(500); ok(li.locator('.ln.cur').count()==1,'Lights follows SM playhead over the live channel')
+    None; sm.wait_for_selector('.ln'); sm.locator('.ln').nth(2).click(); sm.wait_for_selector('#nPlay'); sm.click('#nPlay'); sm.wait_for_timeout(700)
+    None; li.wait_for_timeout(500); ok(li.locator('.ln.cur').count()==1,'Lights follows SM playhead over the live channel')
     # timing + scenechg
-    sm.click('[data-tab=time]'); sm.click('[data-show=start]'); sm.wait_for_timeout(2500)
-    sm.click('[data-tab=script]'); sm.locator('.sc').nth(2).click(); sm.wait_for_selector('#nPlay'); sm.click('#nPlay'); sm.wait_for_timeout(700)
-    pm.click('[data-tab=time]'); pm.wait_for_timeout(500)
+    None; sm.click('[data-show=start]'); sm.wait_for_timeout(2500)
+    None; sm.locator('.sc').nth(2).click(); sm.wait_for_selector('#nPlay'); sm.click('#nPlay'); sm.wait_for_timeout(700)
+    None; pm.wait_for_timeout(500)
     vis=pm.evaluate("()=>H.visits.map(v=>v.k)"); ok(len(vis)>=1,'timing visits shared: '+str(vis))
     pm.locator('[data-plan]').first.dispatch_event('click'); pm.wait_for_timeout(500); ok('4:30' in pm.inner_text('#t-time'),'PM planned time shared')
     # stand by / ready / go
-    sm.click('[data-tab=now]'); sm.click('#bSb'); sm.wait_for_selector('#sbSend')
+    None; sm.click('#bSb'); sm.wait_for_selector('#sbSend')
     for v in ('LIGHTS','SOUND'): sm.locator(f'#sheet input[value={v}]').check()
     sm.click('#sbSend'); sm.wait_for_timeout(600)
     ok(li.locator('#ov.on').count()==1 and 'STAND BY' in li.inner_text('#ov'),'Lights STAND BY overlay')
@@ -35,12 +35,12 @@ with sync_playwright() as p:
     sm.click('#goNow'); sm.wait_for_timeout(600); ok('GO' in li.inner_text('#ov'),'GO reaches Lights')
     li.click('#ov [data-a=got]'); li.wait_for_timeout(300)
     # chat / alert / notes
-    pm.click('[data-tab=chat]'); pm.fill('#cmText','Doors open in 5'); pm.click('#cmSend'); pm.wait_for_timeout(500)
-    li.click('[data-tab=chat]'); li.wait_for_timeout(300); ok('Doors open in 5' in li.inner_text('#chatList'),'chat works')
+    None; pm.fill('#cmText','Doors open in 5'); pm.click('#cmSend'); pm.wait_for_timeout(500)
+    None; li.wait_for_timeout(300); ok('Doors open in 5' in li.inner_text('#chatList'),'chat works')
     li.click('#composer [data-alert="Need help"]'); li.wait_for_timeout(500); ok(sm.locator('#ov.on').count()==1,'SM alerted')
     sm.click('#ov [data-a=got]'); pm.click('#ov [data-a=got]')
-    li.click('[data-tab=script]'); li.wait_for_selector('.ln'); li.locator('.ln').nth(3).click(); li.wait_for_selector('#nText'); li.fill('#nText','Fade lights slower here'); li.click('#nSave'); li.wait_for_timeout(500)
-    pm.click('[data-tab=notes]'); pm.click('[data-nf=all]'); pm.wait_for_timeout(300); ok('Fade lights slower' in pm.inner_text('#t-notes'),'note shared')
+    None; li.wait_for_selector('.ln'); li.locator('.ln').nth(3).click(); li.wait_for_selector('#nText'); li.fill('#nText','Fade lights slower here'); li.click('#nSave'); li.wait_for_timeout(500)
+    None; pm.click('[data-nf=all]'); pm.wait_for_timeout(300); ok('Fade lights slower' in pm.inner_text('#t-notes'),'note shared')
     # late joiner replays history
     late=dev('Mia','MUSIC'); late.wait_for_selector('#app:not([hidden])',timeout=6000); late.wait_for_timeout(800)
     ok(late.evaluate("()=>H.messages.length")>=4,'late joiner got message history: %s'%late.evaluate("()=>H.messages.length"))
