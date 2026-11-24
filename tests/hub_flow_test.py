@@ -75,6 +75,7 @@ with sync_playwright() as p:
     None; pm.wait_for_timeout(300); ok('Ready' in pm.inner_text('#t-board'),'board shows status')
     pm.screenshot(path='shot_hub_board.png'); None; sm.screenshot(path='shot_hub_chat.png')
     # PM scene highlight
+    pm.click('#dTog'); pm.wait_for_timeout(200)   # PM starts in director mode; switch it off so scene taps highlight
     None; pm.locator('.sc').nth(4).click(); pm.wait_for_timeout(400)
     None; li.wait_for_timeout(300); ok(li.locator('.sc.hl').count()==1,'PM highlight visible to Lights')
     pm.screenshot(path='shot_hub_script.png')

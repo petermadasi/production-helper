@@ -5,7 +5,7 @@
 <title>HBCC Production Hub</title>
 <style>
 :root{--bg:#000;--p1:rgba(255,255,255,.045);--p2:rgba(255,255,255,.08);--line:rgba(255,255,255,.10);--tx:#f4f5f8;--mu:#8e94a3;--ok:#3ddc97;--bad:#ff5c6c;--warn:#ffb938;--acc:#7c8cff;--acc2:#b06bff;
---LIGHTS:#ffc53d;--SOUND:#4cb4ff;--MUSIC:#c08bff;--PROJ:#34e0b0;--STAGE:#ff8a65;--SM:#d6dae4;--PM:#ff7ab8;--VIEW:#8e94a3;--FREE:#8e94a3;--r:18px}
+--LIGHTS:#ffc53d;--SOUND:#4cb4ff;--MUSIC:#c08bff;--PROJ:#34e0b0;--STAGE:#ff8a65;--SM:#d6dae4;--PM:#ff7ab8;--CAM:#6ee7ff;--VIEW:#8e94a3;--FREE:#8e94a3;--r:18px}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -92,6 +92,14 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:rgba(20,20,28,.92);border:1px solid var(--line);padding:10px 18px;border-radius:999px;z-index:60;display:none;backdrop-filter:blur(14px)}
 .qr svg{width:100%;max-width:260px;height:auto;background:#fff;border-radius:16px;padding:8px}
 .err{color:var(--bad)}
+.ln.armed,.sc.armed{outline:2px dashed var(--PM);outline-offset:-2px}
+#dirBanner{position:fixed;top:max(64px,calc(env(safe-area-inset-top) + 56px));left:50%;transform:translateX(-50%);width:min(720px,94vw);z-index:45;display:none;border-radius:20px;padding:14px 18px;border:2px solid var(--line);background:rgba(10,10,16,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px -10px #000;cursor:pointer}
+#dirBanner.on{display:block}#dirBanner .k{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu)}#dirBanner .b{font-size:min(6.5vw,28px);font-weight:800;line-height:1.2;margin-top:4px;word-break:break-word}
+#cdOv{position:fixed;inset:0;z-index:55;display:none;align-items:flex-start;justify-content:center;padding-top:10vh;pointer-events:none;background:rgba(0,0,0,.4)}#cdOv.on{display:flex}
+#cdOv .box{text-align:center;border-radius:28px;padding:16px 34px 20px;min-width:min(88vw,460px);background:rgba(8,8,14,.94);border:3px solid var(--acc);box-shadow:0 30px 90px -10px #000}
+#cdOv .n{font-size:min(36vw,220px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-4px}#cdOv .l{font-size:min(5vw,22px);opacity:.9;margin-bottom:4px}
+#cdOv.warn .box{border-color:var(--warn)}#cdOv.crit .box{border-color:var(--bad)}#cdOv.crit .n{color:var(--bad)}#cdOv.go .box{border-color:var(--ok);background:#0b5a30}
+#cdOv button{pointer-events:auto;margin-top:8px}
 </style></head>
 <body>
 <!--JOIN-->
@@ -127,7 +135,7 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
     <section class="panel" id="P-notes"><div class="ph"><i class="led"></i><span>Notes</span><span class="cnt" id="nCount"></span></div><div class="pb" id="t-notes"></div></section>
   </main>
 </div>
-<div id="ov"></div><div id="shade"></div><div id="sheet"></div><div id="toast"></div>
+<div id="dirBanner"></div><div id="cdOv"></div><div id="ov"></div><div id="shade"></div><div id="sheet"></div><div id="toast"></div>
 
 <!--ABLYLIBS-->
 <script>/*QR*/</script>
@@ -136,10 +144,10 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TEAMS=['LIGHTS','SOUND','MUSIC','PROJ','STAGE'];
-const NAME={PM:'Production Manager',SM:'Stage Manager',LIGHTS:'Lights',SOUND:'Sound',MUSIC:'Music',PROJ:'Pro-P',STAGE:'Set / Stage',VIEW:'Viewer',FREE:'Unassigned'};
+const NAME={PM:'Production Manager',SM:'Stage Manager',CAM:'Camera',LIGHTS:'Lights',SOUND:'Sound',MUSIC:'Music',PROJ:'Pro-P',STAGE:'Set / Stage',VIEW:'Viewer',FREE:'Unassigned'};
 const LET={LIGHTS:'L',SOUND:'S',MUSIC:'M',PROJ:'P',STAGE:'T'};
 const col=r=>'var(--'+(r||'FREE')+')';
-const ROLEOPT=['PM','SM',...TEAMS,'VIEW'];
+const ROLEOPT=['PM','SM',...TEAMS,'CAM','VIEW'];
 const LS=new Proxy(localStorage,{get:(t,k)=>t.getItem((window.HUB_NS||'')+k),set:(t,k,v)=>{t.setItem((window.HUB_NS||'')+k,v);return true}});   // HUB_NS lets tests run several 'devices' in one browser
 let ID={};try{ID=JSON.parse(LS.hbccHub||'{}')}catch(e){}
 if(!ID.cid){ID.cid='h'+Math.random().toString(36).slice(2,9)}
@@ -148,7 +156,7 @@ const isTeam=()=>TEAMS.includes(ID.role),isBoss=()=>ID.role==='PM'||ID.role==='S
 const ABLY=window.HUB_MODE==='ably';
 
 /* ---------- state ---------- */
-const H={pos:-1,fired:{},scene:null,messages:[],notes:[],plan:{},ready:{},show:{running:false},visits:[],peers:{},scenes:[],off:0};
+const H={pos:-1,fired:{},scene:null,messages:[],notes:[],plan:{},ready:{},show:{running:false},visits:[],cd:null,peers:{},scenes:[],off:0};
 let ITEMS=[],TEAMCUES={LIGHTS:[],SOUND:[],MUSIC:[],PROJ:[],STAGE:[]},CUEBY={},SCRIPT=null;
 let es=null,gotSnap=false,follow=true,ctx=null,seen=+(LS.hbccSeen||0);
 const now=()=>Date.now()+H.off;
@@ -174,6 +182,7 @@ function beep(kind){
   try{vibrate(kind);if(!AC)return;const seq=kind==='alert'?[880,660,880]:kind==='standby'?[660,880]:[760];let t=AC.currentTime;
     seq.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25);t+=.26})}catch(e){}
 }
+function tick(f,len){if(LS.hbccMute==='1')return;try{if(!AC)return;len=len||.18;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.02)}catch(e){}}
 function vibrate(kind){try{navigator.vibrate&&navigator.vibrate(kind==='alert'?[250,100,250,100,250]:[200,80,200])}catch(e){}}
 
 /* ---------- script ---------- */
@@ -200,15 +209,15 @@ function onEvent(m){
   switch(m.t){
     case 'snapshot':{
       gotSnap=true;H.off=m.now-Date.now();H.pos=m.pos;H.fired=m.fired||{};H.scene=m.scene;
-      const h=m.hub||{};H.messages=h.messages||[];H.notes=h.notes||[];H.plan=h.plan||{};H.ready=h.ready||{};H.show=h.show||{running:false};H.visits=h.visits||[];
+      const h=m.hub||{};H.messages=h.messages||[];H.notes=h.notes||[];H.plan=h.plan||{};H.ready=h.ready||{};H.show=h.show||{running:false};H.visits=h.visits||[];H.cd=h.cd||null;
       H.peers={};Object.entries(h.peers||{}).forEach(([id,p])=>H.peers[id]={...p,ts:Date.now()-p.age});
       if(!SCRIPT)loadScript().then(()=>{showApp();renderAll()});else{showApp();renderAll()}
       if(!seen)markSeen();
       break}
-    case 'pos':H.pos=m.pos;onPos();break;
+    case 'pos':H.pos=m.pos;ARM=null;onPos();break;
     case 'fire':if(m.on)H.fired[m.uid]=m.team;else delete H.fired[m.uid];renderSoft();break;
     case 'scene':H.scene=m.scene;renderSoft();break;
-    case 'reset':H.fired={};H.pos=-1;H.scene=null;H.visits=[];H.ready={};H.show={running:false};renderAll();toast('Show was reset');break;
+    case 'reset':H.fired={};H.pos=-1;H.scene=null;H.visits=[];H.ready={};H.show={running:false};H.cd=null;ARM=null;renderAll();toast('Show was reset');break;
     case 'hello':if(m.id!==ID.cid)H.peers[m.id]={role:m.role,name:m.name,dev:m.dev,ptr:m.ptr,ts:Date.now()};renderSoft();break;
     case 'msg':{H.messages.push(m.msg);if(H.messages.length>600)H.messages.shift();incoming(m.msg);break}
     case 'ack':{const x=H.messages.find(y=>y.id===m.mid);if(x)x.acks[m.cid]=m.ack;renderSoft();break}
@@ -219,6 +228,8 @@ function onEvent(m){
     case 'notedel':H.notes=H.notes.filter(n=>n.id!==m.nid);renderSoft();break;
     case 'timing':H.off=m.now-Date.now();H.show=m.show;H.visits=m.visits;H.plan=m.plan;renderSoft();break;
     case 'msgsclear':H.messages=[];renderSoft();break;
+    case 'cd':H.cd=m.cd;cdLast='';renderCd();renderSoft();break;
+    case 'direct':H.pos=m.gi;ARM=null;if(ABLY)AB.posTs=Math.max(AB.posTs,m.ts||0);onPos();showDirect(m);break;
   }
 }
 function loadScript(){return fetch((ABLY?'/api/script':'/script')+'?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(buildScript)}
@@ -302,7 +313,7 @@ function rNow(){
     else if(it.k==='say')cur=`<span class="mu sm-t">${E(it.it.who)}</span><br>${E(it.it.text)}`;
     else if(it.k==='dir'||it.k==='seg')cur=`<i class="mu">${E(it.it.text)}</i>`;
     else cur=it.it.cues.map(c=>`${cueChip(c,H.fired[c.uid])} ${E(c.text)}`).join('<br>')}
-  let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
+  let h=(isBoss()?dirCard():'')+`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
    <div style="text-align:right"><div class="big js-act" data-k="${k||''}" style="font-size:24px">${fmt(ac)}</div><div class="mu sm-t">${pl?'planned '+fmt(pl):'no plan set'}</div></div></div>
    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${cur}</div>
    ${H.scene&&H.scene!==k?`<div class="chip" style="margin-top:8px;border-color:var(--PM)">PM highlight: ${E(sName(H.scene))}</div>`:''}</div>`;
@@ -420,12 +431,12 @@ document.addEventListener('click',e=>{
 /* ----- SCRIPT ----- */
 function rScript(){
   if(!SCRIPT){$('#t-script').innerHTML='<div class="mu">Loading script…</div>';return}
-  const k=sceneKeyAt(H.pos),nb={};H.notes.forEach(n=>{if(n.status==='open')nb[n.gi]=(nb[n.gi]||0)+1});
+  const A=dirOn()?armIdx():-1,k=sceneKeyAt(H.pos),nb={};H.notes.forEach(n=>{if(n.status==='open')nb[n.gi]=(nb[n.gi]||0)+1});
   let h='';
   ITEMS.forEach(it=>{
     if(it.k==='h'){const key=it.s.part+'-'+it.s.num;
-      h+=`<div class="sc ${H.scene===key?'hl':''} ${k===key?'cur':''}" id="g${it.gi}" data-gi="${it.gi}" data-sc="${key}">Part ${it.s.part} · Scene ${it.s.num}: ${E(it.s.title)}${H.plan[key]?` <span class="mu sm-t" style="font-weight:400">· plan ${fmt(H.plan[key])}</span>`:''}</div>`;return}
-    const cls=['ln',it.k==='dir'?'dir':'',it.gi===H.pos?'cur':it.gi<H.pos?'past':''].join(' ');
+      h+=`<div class="sc ${H.scene===key?'hl':''} ${k===key?'cur':''} ${it.gi===A?'armed':''}" id="g${it.gi}" data-gi="${it.gi}" data-sc="${key}">Part ${it.s.part} · Scene ${it.s.num}: ${E(it.s.title)}${H.plan[key]?` <span class="mu sm-t" style="font-weight:400">· plan ${fmt(H.plan[key])}</span>`:''}</div>`;return}
+    const cls=['ln',it.k==='dir'?'dir':'',it.gi===H.pos?'cur':it.gi<H.pos?'past':'',it.gi===A?'armed':''].join(' ');
     const badge=nb[it.gi]?`<span class="nb">${nb[it.gi]}</span>`:'';
     if(it.k==='say')h+=`<div class="${cls}" id="g${it.gi}" data-gi="${it.gi}"><span class="w">${E(it.it.who)}</span>${badge}<br>${E(it.it.text)}</div>`;
     else if(it.k==='dir')h+=`<div class="${cls}" id="g${it.gi}" data-gi="${it.gi}">${E(it.it.text)}${badge}</div>`;
@@ -441,6 +452,7 @@ $('#t-script').addEventListener('wheel',()=>{if(follow&&H.pos>=0){follow=false;$
 $('#followBtn').onclick=()=>{follow=true;$('#followBtn').hidden=true;scrollLive()};
 $('#t-script').addEventListener('click',e=>{
   const el=e.target.closest('[data-gi]');if(!el)return;const gi=+el.dataset.gi,it=ITEMS[gi],key=it.s.part+'-'+it.s.num;
+  if(dirOn()){ARM=gi;renderAll();return}
   if(el.dataset.sc&&ID.role==='PM'){post({t:'scene',scene:H.scene===key?null:key});return}
   const snip=it.k==='h'?it.s.title:it.k==='cue'?it.it.cues.map(c=>c.label+' '+c.text).join(' / ').slice(0,80):(it.it.text||'').slice(0,80);
   noteSheet({gi,scene:key,snippet:snip,head:it.k==='h'?`Scene ${key}`:`${sName(key)}`},ID.role==='SM'&&gi>=0);
@@ -527,6 +539,77 @@ document.addEventListener('click',e=>{
   else if(b.dataset.ng){follow=false;$('#followBtn').hidden=false;const e2=$('#g'+b.dataset.ng);if(e2){const box=$('#t-script');box.scrollTo({top:e2.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-box.clientHeight/2,behavior:'smooth'});e2.style.outline='2px solid var(--warn)'}}
 });
 document.addEventListener('change',e=>{const s=e.target.closest('[data-nt]');if(s)post({t:'note',n:{id:s.dataset.nt,team:s.value}})});
+
+/* ----- DIRECTOR: fire script lines + shared countdown (PM / SM) ----- */
+let ARM=null,lastFire=0,cdLast='',cdBeep='',dbT=0;
+const dirOn=()=>isBoss()&&(LS.hbccDir==null?ID.role==='PM':LS.hbccDir==='1');
+const cdDef=()=>{const n=+(LS.hbccCd||10);return n>=1&&n<=600?Math.round(n):10};
+const short=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+function armIdx(){if(!ITEMS.length)return -1;if(ARM!=null&&ARM>=0&&ARM<ITEMS.length)return ARM;return Math.min(ITEMS.length-1,H.pos>=0?H.pos+1:0)}
+function itemKind(gi){const it=ITEMS[gi];return !it?'':it.k==='h'?'Scene':it.k==='say'?'Dialogue':it.k==='cue'?'Cue':'Transition'}
+function itemLabel(gi){const it=ITEMS[gi];if(!it)return '';
+  if(it.k==='h')return 'Scene '+it.s.num+': '+it.s.title;
+  if(it.k==='say')return (it.it.who?it.it.who+': ':'')+it.it.text;
+  if(it.k==='cue')return it.it.cues.map(c=>c.label+' '+c.text).join(' / ');
+  return it.it.text||''}
+function dirCard(){
+  const on=dirOn(),a=armIdx(),c=H.cd,live=c&&c.endsAt-now()>-2500;
+  return `<h3>Director</h3><div class="card" style="border-color:var(--PM)">
+   <div class="mu sm-t">${on?'Tap a script line to choose it, then FIRE. Every screen follows and each team gets its cues.':'Director mode is off. Script taps add notes.'}</div>
+   ${on&&a>=0?`<div class="mu sm-t" style="margin-top:8px">${E(itemKind(a))} next</div><div style="font-weight:700;margin-bottom:8px">${E(short(itemLabel(a),90))}</div>`:''}
+   <div class="row" style="margin-top:8px"><button class="pri grow" id="dFire" style="min-height:64px;font-size:20px" ${on&&a>=0?'':'disabled'}>FIRE ▶</button><button id="dCd" style="min-height:64px">⏱ ${cdDef()}s</button>${live?'<button class="bad" id="dCdX" style="min-height:64px">Stop</button>':''}</div>
+   <div class="row" style="margin-top:8px"><button class="sm" id="dTog">${on?'Director mode: ON':'Director mode: OFF'}</button></div></div>`;
+}
+function fireItem(gi){
+  if(!isBoss()||gi==null||gi<0||gi>=ITEMS.length)return;
+  if(Date.now()-lastFire<500)return;lastFire=Date.now();unlockAudio();
+  const it=ITEMS[gi],cues=it.k==='cue'?it.it.cues.map(c=>({uid:c.uid,team:c.team})):[];
+  post({t:'direct',gi,cues});ARM=gi+1<ITEMS.length?gi+1:null;toast('Fired: '+short(itemLabel(gi),40));renderAll();
+}
+function cdSheet(){
+  const a=armIdx();
+  openSheet(`<h2>Countdown</h2><div class="mu sm-t" style="margin-bottom:8px">Everyone sees this countdown at the same moment.</div>
+   <label class="mu sm-t">Seconds</label><input id="cdSec" type="number" inputmode="numeric" min="1" max="600" value="${cdDef()}">
+   <div class="q" style="margin-top:8px">${[5,10,15,30,60].map(n=>`<button class="sm" data-cds="${n}">${n}s</button>`).join('')}</div>
+   <label class="mu sm-t">Message (optional)</label><input id="cdLbl" maxlength="60" value="${E(on_label(a))}" placeholder="e.g. Scene 3 starts">
+   <div class="row" style="margin-top:10px"><button class="pri grow" id="cdGo" style="min-height:60px;font-size:20px">Start countdown</button><button id="cdX">Cancel</button></div>`);
+  $('#cdX').onclick=closeSheet;
+  $('#cdGo').onclick=()=>{unlockAudio();const sec=Math.round(+$('#cdSec').value);if(!(sec>=1&&sec<=600)){toast('Use 1 to 600 seconds');return}
+    LS.hbccCd=String(sec);post({t:'cd',op:'start',sec,label:$('#cdLbl').value.trim()});closeSheet();toast('Countdown started')};
+}
+const on_label=a=>a>=0&&dirOn()?'Next: '+short(itemLabel(a),45):'';
+function showDirect(m){
+  if(m.cid===ID.cid)return;
+  const el=$('#dirBanner'),mine=isTeam()?(m.cues||[]).filter(c=>c.team===ID.role):[];
+  let h,ms=4500;
+  if(mine.length){const cs=mine.map(c=>CUEBY[c.uid]).filter(Boolean);
+    el.style.borderColor=col(ID.role);ms=9000;
+    h=`<div class="k" style="color:${col(ID.role)}">Your cue · fired by ${E(NAME[m.role]||'')}</div><div class="b">${cs.length?cs.map(c=>cueChip(c)+' '+E(c.text)).join('<br>'):'Go ahead with your cue'}</div>`;beep('standby')}
+  else{el.style.borderColor='var(--line)';h=`<div class="k">${E(itemKind(m.gi))} · ${E(NAME[m.role]||'')}</div><div class="b">${E(short(itemLabel(m.gi),140))}</div>`}
+  el.innerHTML=h;el.className='on';clearTimeout(dbT);dbT=setTimeout(()=>el.className='',ms);
+}
+$('#dirBanner').onclick=()=>{$('#dirBanner').className=''};
+function renderCd(){
+  const ov=$('#cdOv'),c=H.cd;
+  if(!c||$('#app').hidden||c.endsAt-now()<-2500){if(cdLast||ov.className){cdLast='';ov.className='';ov.innerHTML=''}return}
+  const rem=Math.ceil((c.endsAt-now())/1000),go=rem<=0,cls=go?'go':rem<=3?'crit':rem<=5?'warn':'',txt=go?'GO':String(rem);
+  const sig=c.id+'|'+isBoss();
+  if(sig!==cdLast){cdLast=sig;   // build the box once per countdown; afterwards only the digits change, so buttons never move under a finger
+    ov.innerHTML=`<div class="box">${c.label?`<div class="l">${E(c.label)}</div>`:''}<div class="n"></div>${isBoss()?'<button class="bad" id="cdStop">Stop countdown</button>':''}</div>`}
+  const cn='on '+cls;if(ov.className!==cn)ov.className=cn;
+  const n=ov.querySelector('.n');if(n.textContent!==txt)n.textContent=txt;
+  const sb=ov.querySelector('#cdStop');if(sb&&sb.hidden!==go)sb.hidden=go;
+  const key=c.id+':'+txt;if(key!==cdBeep){cdBeep=key;if(go)tick(988,.5);else if(rem<=3)tick(660)}
+}
+setInterval(renderCd,200);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='dFire')fireItem(armIdx());
+  else if(b.id==='dCd')cdSheet();
+  else if(b.id==='dCdX'||b.id==='cdStop')post({t:'cd',op:'cancel'});
+  else if(b.id==='dTog'){LS.hbccDir=dirOn()?'0':'1';renderAll()}
+  else if(b.dataset.cds){$('#cdSec').value=b.dataset.cds}
+});
 
 /* ----- MORE ----- */
 let INFO=null;
@@ -615,6 +698,7 @@ function abPost(m){
     AB.pend=m;if(Date.now()-AB.lastPub>450)go();else if(!AB.pt){AB.pt=setTimeout(()=>{AB.pt=null;if(AB.pend)go()},450)}
     return Promise.resolve();
   }
+  if(m.t==='direct'){const k=sceneKeyAt(m.gi),v=H.visits[H.visits.length-1],open=v&&v.e==null?v.k:null;if(H.show.running&&k&&k!==open)pub(AB.dur,{t:'scenechg',k,id:m.id,role:m.role,name:m.name})}
   if(m.t==='show'&&m.op==='start')m.k=sceneKeyAt(H.pos);
   return pub(AB.dur,m);
 }

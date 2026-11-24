@@ -4,8 +4,8 @@
    apply(m, now) changes the state and returns the events everyone should receive. */
 (function (root) {
   const TEAMS = ['LIGHTS', 'SOUND', 'MUSIC', 'PROJ', 'STAGE'];
-  const ROLES = ['PM', 'SM', ...TEAMS, 'VIEW', 'FREE'];
-  const TEAM_NAME = { LIGHTS: 'Lights', SOUND: 'Sound', MUSIC: 'Music', PROJ: 'Pro-P', STAGE: 'Set / Stage', SM: 'Stage Manager', PM: 'Production Manager', VIEW: 'Viewer', FREE: 'Unassigned' };
+  const ROLES = ['PM', 'SM', ...TEAMS, 'CAM', 'VIEW', 'FREE'];
+  const TEAM_NAME = { LIGHTS: 'Lights', SOUND: 'Sound', MUSIC: 'Music', PROJ: 'Pro-P', STAGE: 'Set / Stage', SM: 'Stage Manager', PM: 'Production Manager', CAM: 'Camera', VIEW: 'Viewer', FREE: 'Unassigned' };
   const str = (v, n) => (typeof v === 'string' ? v : '').slice(0, n);
   const okRole = r => ROLES.includes(r) ? r : 'FREE';
 
@@ -14,7 +14,7 @@
     const SCENES = scenes.map(s => ({ k: s.k || (s.part + '-' + s.num), part: s.part, num: s.num, title: s.title }));
     const SC = (opts.sc && opts.sc.length) ? opts.sc : [];     // optional: global item index -> scene (server-side visit tracking)
     let D = fresh();
-    function fresh() { return { pin: '', pos: -1, fired: {}, scene: null, messages: [], notes: [], plan: {}, ready: {}, show: { running: false, startedAt: null, endedAt: null }, visits: [], seq: 1 }; }
+    function fresh() { return { pin: '', pos: -1, fired: {}, scene: null, messages: [], notes: [], plan: {}, ready: {}, show: { running: false, startedAt: null, endedAt: null }, visits: [], cd: null, seq: 1 }; }
     const openVisit = () => D.visits.length && D.visits[D.visits.length - 1].e == null ? D.visits[D.visits.length - 1] : null;
     function closeVisit(now) { const v = openVisit(); if (!v) return; v.e = now; if (v.e - v.s < 2000) D.visits.pop(); }
     const sceneKey = () => (D.pos >= 0 && D.pos < SC.length) ? SC[D.pos].k : null;
@@ -39,8 +39,27 @@
         case 'scene': D.scene = (typeof m.scene === 'string' && m.scene.length < 12) ? m.scene : null; return [m];
         case 'reset':
           if (opts.onReset) opts.onReset(D);
-          D.fired = {}; D.pos = -1; D.scene = null; D.visits = []; D.ready = {}; D.show = { running: false, startedAt: null, endedAt: null };
-          return [m, timingMsg(now), { t: 'readyall', ready: D.ready }];
+          D.fired = {}; D.pos = -1; D.scene = null; D.visits = []; D.ready = {}; D.cd = null; D.show = { running: false, startedAt: null, endedAt: null };
+          return [m, timingMsg(now), { t: 'readyall', ready: D.ready }, { t: 'cd', cd: null }];
+        case 'direct': {                                // PM/SM fires a script line: everyone's playhead moves and each team gets its cues
+          if (who.role !== 'PM' && who.role !== 'SM') return null;
+          if (!Number.isInteger(m.gi) || m.gi < 0 || m.gi > 9999) return null;
+          const cues = (Array.isArray(m.cues) ? m.cues : []).slice(0, 12)
+            .filter(c => c && typeof c.uid === 'string' && c.uid.length <= 40 && TEAMS.includes(c.team)).map(c => ({ uid: c.uid, team: c.team }));
+          D.pos = m.gi; cues.forEach(c => { D.fired[c.uid] = c.team; });
+          const ev = [{ t: 'pos', pos: m.gi, id: cid }, ...cues.map(c => ({ t: 'fire', uid: c.uid, team: c.team, on: true })),
+            { t: 'direct', gi: m.gi, ts: now, by: who.name, role: who.role, cid, cues }];
+          if (opts.deriveVisits && D.show.running) { const k = sceneKey(), cur = openVisit(); if (!(cur && cur.k === k)) { openScene(k, now); ev.push(timingMsg(now)); } }
+          return ev;
+        }
+        case 'cd': {                                    // shared countdown; endsAt is on the server/Ably clock so every device agrees
+          if (who.role !== 'PM' && who.role !== 'SM') return null;
+          if (m.op === 'cancel') { if (!D.cd) return null; D.cd = null; return [{ t: 'cd', cd: null }]; }
+          if (m.op !== 'start') return null;
+          const sec = Number.isFinite(m.sec) ? Math.min(600, Math.max(1, Math.round(m.sec))) : 10;
+          D.cd = { id: 'c' + D.seq++, endsAt: now + sec * 1000, sec, label: str(m.label, 60), by: who.name || who.role };
+          return [{ t: 'cd', cd: D.cd }];
+        }
         case 'hello': return [m];
 
         case 'send': {
@@ -103,7 +122,7 @@
     }
 
     function snapshot(now, extra) {
-      return { t: 'snapshot', now, pos: D.pos, fired: D.fired, scene: D.scene, hub: Object.assign({ messages: D.messages.slice(-200), notes: D.notes, plan: D.plan, ready: D.ready, show: D.show, visits: D.visits, peers: {}, scenes: SCENES }, extra || {}) };
+      return { t: 'snapshot', now, pos: D.pos, fired: D.fired, scene: D.scene, hub: Object.assign({ messages: D.messages.slice(-200), notes: D.notes, plan: D.plan, ready: D.ready, show: D.show, visits: D.visits, cd: D.cd, peers: {}, scenes: SCENES }, extra || {}) };
     }
 
     /* ---------- report ---------- */

@@ -30,7 +30,7 @@ const DIR = __dirname;
 const FILES = { player: 'HBCC_Cue_Player.html', hub: 'hub.html', script: 'script_linked.json' };
 const DATA_FILE = path.join(DIR, 'show_data.json');
 const TEAMS = ['LIGHTS', 'SOUND', 'MUSIC', 'PROJ', 'STAGE'];
-const ROLES = ['PM', 'SM', ...TEAMS, 'VIEW', 'FREE'];
+const ROLES = ['PM', 'SM', ...TEAMS, 'CAM', 'VIEW', 'FREE'];
 const TEAM_NAME = { LIGHTS: 'Lights', SOUND: 'Sound', MUSIC: 'Music', PROJ: 'Pro-P', STAGE: 'Set / Stage', SM: 'Stage Manager', PM: 'Production Manager', VIEW: 'Viewer', FREE: 'Unassigned' };
 
 /* ---------- script map: global item index -> scene ---------- */
