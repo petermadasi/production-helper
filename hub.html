@@ -91,6 +91,7 @@ label.tg{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--l
 <button id="followBtn" class="pri" hidden>Jump to live ▼</button>
 <div id="ov"></div><div id="shade"></div><div id="sheet"></div><div id="toast"></div>
 
+
 <script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2398,11 +2399,12 @@ const NAME={PM:'Production Manager',SM:'Stage Manager',LIGHTS:'Lights',SOUND:'So
 const LET={LIGHTS:'L',SOUND:'S',MUSIC:'M',PROJ:'P',STAGE:'T'};
 const col=r=>'var(--'+(r||'FREE')+')';
 const ROLEOPT=['PM','SM',...TEAMS,'VIEW'];
-const LS=localStorage;
+const LS=new Proxy(localStorage,{get:(t,k)=>t.getItem((window.HUB_NS||'')+k),set:(t,k,v)=>{t.setItem((window.HUB_NS||'')+k,v);return true}});   // HUB_NS lets tests run several 'devices' in one browser
 let ID={};try{ID=JSON.parse(LS.hbccHub||'{}')}catch(e){}
 if(!ID.cid){ID.cid='h'+Math.random().toString(36).slice(2,9)}
 const saveID=()=>LS.hbccHub=JSON.stringify(ID);
 const isTeam=()=>TEAMS.includes(ID.role),isBoss=()=>ID.role==='PM'||ID.role==='SM';
+const ABLY=window.HUB_MODE==='ably';
 
 /* ---------- state ---------- */
 const H={pos:-1,fired:{},scene:null,messages:[],notes:[],plan:{},ready:{},show:{running:false},visits:[],peers:{},scenes:[],off:0};
@@ -2418,6 +2420,7 @@ const tod=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||2200)}
 function post(m){
   m.id=ID.cid;m.role=ID.role;m.name=ID.name;
+  if(ABLY)return abPost(m);
   return fetch('/msg?pin='+encodeURIComponent(ID.pin),{method:'POST',body:JSON.stringify(m),headers:{'Content-Type':'text/plain'}})
     .then(r=>{if(!r.ok)throw 0}).catch(()=>toast('Not sent. Check the connection.',3000));
 }
@@ -2444,6 +2447,7 @@ const cueChip=(c,done)=>`<span class="cue ${done?'done':''}" style="background:$
 
 /* ---------- connection ---------- */
 function connect(){
+  if(ABLY)return abConnect();
   if(es)es.close();gotSnap=false;
   es=new EventSource('/events?pin='+encodeURIComponent(ID.pin));
   es.onopen=()=>setConn(true);
@@ -2476,7 +2480,7 @@ function onEvent(m){
     case 'msgsclear':H.messages=[];renderSoft();break;
   }
 }
-function loadScript(){return fetch('/script?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(buildScript)}
+function loadScript(){return fetch((ABLY?'/api/script':'/script')+'?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(buildScript)}
 
 /* ---------- who should see / be alerted ---------- */
 const visible=m=>m.from.cid===ID.cid||ID.role==='PM'||m.to===ID.role||(m.to==='ALL'&&(m.kind!=='alert'||m.targets.includes(ID.role)));
@@ -2524,6 +2528,7 @@ function onPos(){
 function showApp(){$('#login').hidden=true;$('#app').hidden=false}
 function showLogin(err){
   if(es){es.close();es=null}
+  if(ABLY)abClose();
   $('#app').hidden=true;$('#login').hidden=false;$('#lgErr').textContent=err||'';
 }
 function renderAll(soft){
@@ -2569,7 +2574,7 @@ function rNow(){
     else if(it.k==='dir'||it.k==='seg')cur=`<i class="mu">${E(it.it.text)}</i>`;
     else cur=it.it.cues.map(c=>`${cueChip(c,H.fired[c.uid])} ${E(c.text)}`).join('<br>')}
   let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
-   <div style="text-align:right"><div class="big" style="font-size:24px">${fmt(ac)}</div><div class="mu sm-t">${pl?'planned '+fmt(pl):'no plan set'}</div></div></div>
+   <div style="text-align:right"><div class="big js-act" data-k="${k||''}" style="font-size:24px">${fmt(ac)}</div><div class="mu sm-t">${pl?'planned '+fmt(pl):'no plan set'}</div></div></div>
    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${cur}</div>
    ${H.scene&&H.scene!==k?`<div class="chip" style="margin-top:8px;border-color:var(--PM)">PM highlight: ${E(sName(H.scene))}</div>`:''}</div>`;
   // your team's next cues
@@ -2590,7 +2595,7 @@ function rNow(){
   el.innerHTML=h;
 }
 function statusText(s){return {ready:'Ready',notready:'Not ready',help:'Needs help',none:'No status',waiting:'Waiting…'}[s]||s}
-function online(){const t=Date.now(),a=[];if(ID.role)a.push({id:ID.cid,role:ID.role,name:ID.name,dev:'hub',ts:t});Object.entries(H.peers).forEach(([id,p])=>{if(t-p.ts<11000&&id!==ID.cid)a.push({id,...p})});return a}
+function online(){const t=Date.now(),a=[];if(ID.role)a.push({id:ID.cid,role:ID.role,name:ID.name,dev:'hub',ts:t});Object.entries(H.peers).forEach(([id,p])=>{if(t-p.ts<(ABLY?45000:11000)&&id!==ID.cid)a.push({id,...p})});return a}
 function crewChips(){
   const o=online();
   return `<div class="row">`+[...ROLEOPT].map(r=>{const n=o.filter(x=>x.role===r).length;return `<span class="chip" style="opacity:${n?1:.45};border-color:${n?col(r):'var(--line)'}"><span class="dot ${n?'on':''}"></span>${NAME[r]} ${n||''}</span>`}).join('')+`</div>`;
@@ -2747,13 +2752,13 @@ function rTime(){
   let tp=0,ta=0,plannedSoFar=0,seenCur=false;
   (SCRIPT?SCRIPT.scenes:[]).forEach(s=>{const key=s.part+'-'+s.num,p=H.plan[key]||0;tp+=p;ta+=actual(key);if(!seenCur)plannedSoFar+=p;if(key===k)seenCur=true});
   const el_=elapsed(),proj=tp?Math.max(0,tp-plannedSoFar)+el_:0;
-  let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Running time</div><div class="big">${fmt(el_)}</div></div>
+  let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Running time</div><div class="big" id="tmRun">${fmt(el_)}</div></div>
    <div class="grow" style="text-align:right"><div class="mu sm-t">Planned total</div><div class="big" style="font-size:22px">${tp?fmt(tp):'—'}</div>${tp&&run?`<div class="mu sm-t">forecast finish ${fmt(proj)}</div>`:''}</div></div>
    <div class="mu sm-t" style="margin-top:4px">${H.show.startedAt?'Started '+tod(H.show.startedAt):'Not started'}${ended?' · ended '+tod(ended):''}${run?' · <b style="color:var(--ok)">timing now</b>':''}</div>
    ${isBoss()?`<div class="row" style="margin-top:8px">${run?'<button data-show="pause">Pause</button><button class="bad" data-show="end">End show</button>':'<button class="ok" data-show="start">'+(H.show.startedAt&&!ended?'Resume':'Start timing')+'</button>'}<button data-show="cleartiming">Clear</button><button id="usePlan" title="Use this run as the plan">Save as plan</button></div>`:''}</div>
    <table><tr><th>Scene</th><th class="n" style="text-align:right">Plan</th><th class="n" style="text-align:right">Actual</th><th class="n" style="text-align:right">±</th></tr>`;
   (SCRIPT?SCRIPT.scenes:[]).forEach(s=>{const key=s.part+'-'+s.num,p=H.plan[key],a=actual(key),d=p&&a?a-p:null;
-    h+=`<tr class="${key===k?'cur':''}"><td>P${s.part} S${s.num}<br><span class="mu sm-t">${E(s.title)}</span></td><td class="n" ${isBoss()?`data-plan="${key}" style="cursor:pointer;text-decoration:underline dotted"`:''}>${p?fmt(p):'–'}</td><td class="n">${a?fmt(a):'–'}</td><td class="n ${d>5?'over':d<-5?'under':''}">${d==null?'':(d>0?'+':'−')+fmt(Math.abs(d))}</td></tr>`});
+    h+=`<tr class="${key===k?'cur':''}"><td>P${s.part} S${s.num}<br><span class="mu sm-t">${E(s.title)}</span></td><td class="n" ${isBoss()?`data-plan="${key}" style="cursor:pointer;text-decoration:underline dotted"`:''}>${p?fmt(p):'–'}</td><td class="n js-act" data-k="${key}" data-dash="1">${a?fmt(a):'–'}</td><td class="n ${d>5?'over':d<-5?'under':''}">${d==null?'':(d>0?'+':'−')+fmt(Math.abs(d))}</td></tr>`});
   el.innerHTML=h+'</table>'+(isBoss()?'<div class="mu sm-t" style="margin-top:6px">Tap a Plan time to set it (minutes:seconds). Timing follows the stage manager’s playhead while it is running.</div>':'');
 }
 document.addEventListener('click',e=>{
@@ -2763,7 +2768,12 @@ document.addEventListener('click',e=>{
     if(!v.trim()){post({t:'plan',k,sec:null});return}const m=v.trim().split(':').map(Number);const sec=m.length===2?m[0]*60+m[1]:m[0]*60;if(!Number.isFinite(sec)){toast('Use m:ss, like 4:30');return}post({t:'plan',k,sec})}
   if(e.target.id==='usePlan'){if(!confirm('Replace planned times with the times from this run?'))return;(SCRIPT.scenes).forEach(s=>{const k=s.part+'-'+s.num,a=Math.round(actual(k));if(a>=5)post({t:'plan',k,sec:a})})}
 });
-setInterval(()=>{if(!$('#app').hidden){$('#hClock').textContent=fmt(elapsed());if(tab==='time'&&H.show.running&&!ctxLock())rTime();if(tab==='now'&&H.show.running&&!ctxLock())rNow();}},1000);
+setInterval(()=>{   // update numbers in place; never rebuild the screen under a finger
+  if($('#app').hidden)return;$('#hClock').textContent=fmt(elapsed());
+  if(!H.show.running)return;
+  const r=$('#tmRun');if(r)r.textContent=fmt(elapsed());
+  $$('.js-act').forEach(e=>{const a=e.dataset.k?actual(e.dataset.k):0;e.textContent=(a||!e.dataset.dash)?fmt(a):'–'});
+},1000);
 
 /* ----- NOTES ----- */
 let nFilter=LS.hbccNF||'mine';
@@ -2798,12 +2808,13 @@ function rMore(){
    <div class="row"><button class="pri" id="mSave">Save</button><button id="mTest">Test alert</button></div></div>
    <div class="card"><h2>Invite the crew</h2><div id="qrBox" class="mu">Loading…</div></div>
    <div class="card"><h2>Show tools</h2><div class="row">
-     <a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Show report</button></a>
+     ${ABLY?`<button data-ab="report">Show report</button><button data-ab="export">Download data</button>`:`<a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Show report</button></a>
      <a href="/export?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Download data</button></a>
-     <a href="/?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Cue player</button></a></div>
+     <a href="/?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Cue player</button></a>`}</div>
      ${isBoss()?`<div class="row" style="margin-top:10px"><button class="bad" id="mReset">Reset show</button><button id="mClr">Clear chat</button></div><div class="mu sm-t" style="margin-top:6px">Reset clears cue progress, playhead, timing and readiness. Notes and plan are kept; a backup file is saved on the server.</div>`:''}</div>
    <div class="card"><button id="mOut">Leave / change PIN</button></div>`;
-  if(!INFO)fetch('/info?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(i=>{INFO=i;qrInto($('#qrBox'),i)}).catch(()=>{});else qrInto($('#qrBox'),INFO);
+  if(ABLY){INFO={pin:ID.pin,port:'',ips:[],url:location.origin+'/?pin='+encodeURIComponent(ID.pin)};qrInto($('#qrBox'),INFO)}
+  else if(!INFO)fetch('/info?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(i=>{INFO=i;qrInto($('#qrBox'),i)}).catch(()=>{});else qrInto($('#qrBox'),INFO);
   $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';toast('Saved');renderAll()};
   $('#mTest').onclick=()=>{unlockAudio();beep('alert');toast('That was the alert sound')};
   $('#mOut').onclick=()=>{ID.pin='';saveID();showLogin('')};
@@ -2811,11 +2822,77 @@ function rMore(){
 }
 function qrInto(box,info){
   const host=location.hostname==='localhost'||location.hostname==='127.0.0.1'?(info.ips[0]||location.hostname):location.hostname;
-  const url=`http://${host}:${info.port}/hub?pin=${info.pin}`;
+  const url=info.url||`http://${host}:${info.port}/hub?pin=${info.pin}`;
   try{const q=qrcode(0,'M');q.addData(url);q.make();
-    box.innerHTML=`<div class="qr">${q.createSvgTag({scalable:true,cellSize:4,margin:2})}</div><div style="margin-top:6px"><b>PIN ${E(info.pin)}</b></div><div class="sm-t mu" style="word-break:break-all">${E(url)}</div><div class="sm-t mu">Phones must be on the same Wi-Fi as the show laptop.</div>${info.ips.length>1?`<div class="sm-t mu">Other addresses: ${info.ips.map(E).join(', ')}</div>`:''}`}
+    box.innerHTML=`<div class="qr">${q.createSvgTag({scalable:true,cellSize:4,margin:2})}</div><div style="margin-top:6px"><b>PIN ${E(info.pin)}</b></div><div class="sm-t mu" style="word-break:break-all">${E(url)}</div><div class="sm-t mu">${info.url?'Works on any internet connection.':'Phones must be on the same Wi-Fi as the show laptop.'}</div>${info.ips.length>1?`<div class="sm-t mu">Other addresses: ${info.ips.map(E).join(', ')}</div>`:''}`}
   catch(e){box.textContent=url}
 }
+
+
+/* ---------- online mode: Ably (only used when the page is built with HUB_MODE='ably') ---------- */
+const AB={rt:null,core:null,dur:null,live:null,ready:false,queue:[],posTs:0,pend:null,lastPub:0,gen:0};
+function abClose(){AB.gen++;AB.ready=false;try{AB.rt&&AB.rt.close()}catch(e){}AB.rt=null;AB.core=null;AB.queue=[]}
+async function abConnect(){
+  abClose();const gen=AB.gen;gotSnap=false;setConn(false);
+  const q=new URLSearchParams({pin:ID.pin,cid:ID.cid,role:ID.role||''}).toString();
+  let r;try{r=await fetch('/api/token?'+q)}catch(e){showLogin('Cannot reach the hub. Check your internet connection.');return}
+  if(gen!==AB.gen)return;
+  if(r.status===401){showLogin('PIN not accepted.');return}
+  if(!r.ok){showLogin('The hub is not set up yet (token service error '+r.status+').');return}
+  try{
+    if(!SCRIPT)await loadScript();
+    const rt=new Ably.Realtime({authUrl:'/api/token',authParams:{pin:ID.pin,cid:ID.cid,role:ID.role||''}});AB.rt=rt;
+    rt.connection.on('connected',()=>setConn(true));
+    rt.connection.on(['disconnected','suspended'],()=>setConn(false));
+    rt.connection.on('failed',()=>{setConn(false);showLogin('Connection to the hub failed.')});
+    const dur=rt.channels.get('hbcc:show'),live=rt.channels.get('hbcc:live');AB.dur=dur;AB.live=live;
+    AB.core=HBCCCore.create(SCRIPT.scenes.map(s=>({part:s.part,num:s.num,title:s.title})));
+    dur.subscribe(m=>{if(!AB.ready)AB.queue.push(m);else abDur(m,false)});
+    live.subscribe(abLive);
+    await dur.attach();await live.attach();
+    // replay everything saved on the channel (up to the moment we attached), then go live
+    const items=[];let page=await dur.history({untilAttach:true,limit:1000,direction:'forwards'});
+    for(;;){items.push(...page.items);if(!page.hasNext())break;page=await page.next()}
+    items.forEach(m=>abDur(m,true));
+    const t=await rt.time();if(gen!==AB.gen)return;H.off=t-Date.now();
+    AB.ready=true;onEvent(AB.core.snapshot(t));
+    AB.queue.splice(0).forEach(m=>abDur(m,false));
+  }catch(e){console.error(e);showLogin('Could not connect: '+(e&&e.message||e))}
+}
+function abDur(msg,silent){
+  const ev=AB.core&&AB.core.apply(msg.data,msg.timestamp);
+  if(!silent&&ev){ev.forEach(onEvent);if(msg.data&&msg.data.t==='reset'){AB.core.D.pos=-1}}
+}
+function abLive(msg){
+  const m=msg.data;if(!m||typeof m.t!=='string')return;
+  if(m.t==='pos'){if(m.id===ID.cid||msg.timestamp<AB.posTs)return;AB.posTs=msg.timestamp;AB.core&&AB.core.apply(m,msg.timestamp);onEvent(m)}
+  else if(m.t==='hello'){
+    onEvent(m);
+    if(m.role==='SM'&&Number.isInteger(m.pos)&&m.id!==ID.cid&&msg.timestamp>AB.posTs&&H.pos!==m.pos){AB.posTs=msg.timestamp;onEvent({t:'pos',pos:m.pos,id:m.id})}
+  }
+}
+function abPost(m){
+  if(!AB.rt||!AB.ready){toast('Not connected yet.',2000);return Promise.resolve()}
+  const fail=()=>toast('Not sent. Check the connection.',3000);
+  const pub=(ch,x)=>ch.publish('m',x).catch(fail);
+  if(m.t==='hello')return pub(AB.live,m);
+  if(m.t==='pos'){
+    // follow our own playhead locally right away, publish at most ~2 per second
+    H.pos=m.pos;onPos();AB.posTs=Date.now()+H.off;
+    const k=sceneKeyAt(m.pos),v=H.visits[H.visits.length-1],open=v&&v.e==null?v.k:null;
+    if(H.show.running&&k&&k!==open)pub(AB.dur,{t:'scenechg',k,id:m.id,role:m.role,name:m.name});
+    const go=()=>{AB.lastPub=Date.now();pub(AB.live,AB.pend);AB.pend=null};
+    AB.pend=m;if(Date.now()-AB.lastPub>450)go();else if(!AB.pt){AB.pt=setTimeout(()=>{AB.pt=null;if(AB.pend)go()},450)}
+    return Promise.resolve();
+  }
+  if(m.t==='show'&&m.op==='start')m.k=sceneKeyAt(H.pos);
+  return pub(AB.dur,m);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ab]');if(!b||!AB.core)return;
+  if(b.dataset.ab==='report'){const u=URL.createObjectURL(new Blob([AB.core.report(now())],{type:'text/html'}));window.open(u,'_blank')}
+  else{const d={...AB.core.D};delete d.pin;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='hbcc_show_data.json';a.click()}
+});
 
 /* ---------- login ---------- */
 function initLogin(){
@@ -2842,7 +2919,7 @@ function initLogin(){
 function boot(){
   setTab(tab);connect();
 }
-setInterval(()=>{if(es&&es.readyState===1&&ID.pin){post({t:'hello',dev:'hub',ptr:''})}},3500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ID.pin&&(!es||es.readyState===2)&&!$('#app').hidden)connect()});
+setInterval(()=>{if(ID.pin&&(ABLY?(AB.ready&&AB.rt&&AB.rt.connection.state==='connected'):(es&&es.readyState===1))){const h={t:'hello',dev:'hub',ptr:''};if(ID.role==='SM'&&H.pos>=0)h.pos=H.pos;post(h)}},ABLY?20000:3500);
+document.addEventListener('visibilitychange',()=>{if(!ABLY&&!document.hidden&&ID.pin&&(!es||es.readyState===2)&&!$('#app').hidden)connect()});
 initLogin();
 </script></body></html>

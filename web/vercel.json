@@ -1,0 +1,5 @@
+{
+  "outputDirectory": "public",
+  "functions": { "api/*.js": { "includeFiles": "script_linked.json" } },
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }]
+}

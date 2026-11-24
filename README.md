@@ -1,7 +1,7 @@
 # HBCC Production Hub: how to run it
 
-Put these four files in ONE folder on the Stage Manager / Production Manager laptop:
-`show_server.js`  `hub.html`  `HBCC_Cue_Player.html`  `script_linked.json`
+Put these four files in ONE folder on the Stage Manager / Production Manager laptop (four files plus core.js):
+`show_server.js`  `core.js`  `hub.html`  `HBCC_Cue_Player.html`  `script_linked.json`
 
 1. Install Node.js once (nodejs.org). No other install, no internet needed on the night.
 2. In that folder run:  `node show_server.js`   (add `--pin 4821` to choose the PIN)
@@ -16,3 +16,6 @@ Phones cannot use the audio folder (browser rule on plain Wi-Fi addresses). Audi
 
 ## Rebuilding from source
 `src/hub_src.html` + `src/qrcode.js` (MIT, qrcode-generator) -> `hub.html`; `src/template.html` + `src/cues.json` + `script_linked.json` -> `HBCC_Cue_Player.html` (replace the `/*QR*/`, `/*CUES*/[]` and `/*SCRIPT*/{}` markers). `tests/hub_flow_test.py` is the multi-device browser test (expects the files copied to /tmp/srv).
+
+## Online version
+`web/` is a Vercel project that runs the hub over Ably, so phones do not need the show laptop's Wi-Fi. See `web/README.md`.
