@@ -1,0 +1,4 @@
+show_data.json
+show_data.json.tmp
+show_backup_*.json
+node_modules/

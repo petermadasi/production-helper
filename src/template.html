@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HBCC Christmas 2026 · Cue Player</title>
+<style>
+:root{--bg:#12141a;--panel:#1b1e27;--panel2:#232734;--line:#2e3342;--txt:#e8eaf0;--mut:#8b92a6;--acc:#e0b550;--ok:#4cc38a;--bad:#ef6a6a;--warn:#f0a35c;--blue:#6ea8fe}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:210px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#4a5168}button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--acc);color:#1a1405;border-color:var(--acc);font-weight:600}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px}
+.row1{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:700}h1 small{color:var(--mut);font-weight:400;margin-left:8px}
+.sp{flex:1}
+.pill{padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.pill b{color:var(--txt)}.pill.ok b{color:var(--ok)}.pill.warn{border-color:var(--warn);color:var(--warn)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;padding:7px 14px}
+.seg button.on{background:var(--acc);color:#1a1405;font-weight:700}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.row2 input[type=search],.row2 select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.row2 label{color:var(--mut);font-size:13px;display:flex;gap:5px;align-items:center}
+#banner{display:none;margin:12px 16px 0;padding:10px 14px;border-radius:10px;background:#2a2314;border:1px solid #6b5520;color:#f3dca0;align-items:center;gap:12px}
+#banner.show{display:flex}
+#drop{margin:12px 16px 0;border:2px dashed #3a4157;border-radius:12px;padding:16px;text-align:center;color:var(--mut);background:var(--panel)}
+#drop.over,body.dragging #drop{border-color:var(--acc);color:var(--acc);background:#211d10}
+body.show #drop{display:none}
+.scene{margin:14px 16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.scene>h2{margin:0;padding:10px 14px;font-size:15px;background:var(--panel2);display:flex;gap:10px;align-items:center;cursor:pointer}
+.scene>h2 .pn{color:var(--acc);font-weight:700}.scene>h2 .cnt{margin-left:auto;font-size:12px;color:var(--mut);font-weight:400}
+.scene.collapsed .cues{display:none}
+.cue{display:grid;grid-template-columns:54px 108px 1fr 170px 36px auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+body.show .cue{grid-template-columns:62px 108px 1fr 170px 36px}
+.cue.sel{background:#262a3a;box-shadow:inset 3px 0 0 var(--acc)}
+.cue.missing{opacity:.55}.cue.playing{background:#1d2a22}
+.cue.dropt{outline:2px dashed var(--acc);outline-offset:-3px}
+.go{width:48px;height:48px;border-radius:50%;font-size:18px;padding:0;background:#2c3a30;border-color:#3f6a4c;color:var(--ok)}
+body.show .go{width:56px;height:56px;font-size:21px}
+.go:disabled{background:var(--panel2);border-color:var(--line);color:var(--mut)}
+.id{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:var(--blue)}
+.t{font-weight:600}.sc{color:var(--mut);font-size:13px;margin-top:2px}.sc:before{content:"▸ "}
+.nt{color:var(--warn);font-size:12px;margin-top:3px}
+body.show .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;opacity:.85}
+.tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:1px;background:#2b3145;color:#aab3cc}
+.tag.opt{background:#33291a;color:#d9b36a}.tag.vox{background:#2a2145;color:#bba6ff}.tag.sfx{background:#173038;color:#7fd3e6}
+.dur{font-size:12px;color:var(--mut);text-align:right;line-height:1.3}.dur b{color:var(--txt);font-weight:600}
+.st{text-align:center;font-size:18px}.st.ok{color:var(--ok)}.st.no{color:#555c70}
+.act{display:flex;gap:6px}.act button{padding:5px 9px;font-size:12px}
+body.show .act{display:none}
+#deck{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px;z-index:30;max-height:230px;overflow:auto}
+#deck .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#deck .ctl label{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+#deck input[type=range]{accent-color:var(--acc)}
+#np{display:flex;gap:10px;flex-wrap:wrap}#np:empty:before{content:"Nothing playing";color:var(--mut);font-size:13px}
+.npi{min-width:260px;flex:1;max-width:420px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.npi .n{font-weight:600;font-size:13px;display:flex;gap:8px}.npi .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.bar{height:6px;background:#10121a;border-radius:3px;margin:7px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0}
+.npi .b{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut)}.npi .b button{padding:3px 9px;font-size:12px}
+.hint{font-size:12px;color:var(--mut);margin-left:auto}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:0;width:min(900px,94vw);max-height:86vh}
+dialog::backdrop{background:#000a}
+dialog .h{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700}
+dialog .bd{padding:6px 18px;overflow:auto;max-height:56vh}
+dialog .ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.rv{display:grid;grid-template-columns:1fr 1.2fr 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.rv .fn{overflow-wrap:anywhere}.rv select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px}
+.rv .s{font-size:12px}.s.ok{color:var(--ok)}.s.rep{color:var(--warn)}.s.bad{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:240px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 16px;border-radius:99px;z-index:50;display:none}
+#toast.show{display:block}
+
+body:not(.v-cues) #drop,body:not(.v-cues) .row2c,body:not(.v-cues) #list,body:not(.v-cues) .seg.msw{display:none}
+body.v-cues #scriptView,body.v-cues #runView,body.v-script #runView,body.v-run #scriptView,body:not(.v-script):not(.v-run) .row2t{display:none}
+#scriptView,#runView{padding:0 16px 20px}
+.row2t{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 13px;background:var(--panel2);cursor:pointer;font-size:13px}
+.chip.on{background:var(--acc);color:#1a1405;border-color:var(--acc);font-weight:700}
+.chip[data-t=LIGHTS].on{background:#f0c040}.chip[data-t=SOUND].on{background:#58c8e0}.chip[data-t=MUSIC].on{background:#b79cff}.chip[data-t=PROJ].on{background:#6ea8fe}.chip[data-t=STAGE].on{background:#6fd49a}
+.sv h2{margin:22px 0 4px;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:6px}.sv h2 .pn{color:var(--acc)}.sv h2 small{color:var(--mut);font-weight:400;margin-left:8px;font-size:13px}
+.say{margin:8px 0;padding-left:12px;border-left:3px solid #2e3342}.say b{display:inline-block;min-width:88px;color:var(--blue);font-size:13px;text-transform:uppercase;letter-spacing:.3px}
+.dir{margin:6px 0 6px 12px;color:var(--mut);font-style:italic;font-size:14px}
+.seg-h{margin:14px 0 4px;color:var(--acc);font-weight:700}
+.cb{margin:8px 0 8px 12px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:6px 10px;background:var(--panel);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cb .tm{font-size:11px;font-weight:800;letter-spacing:.5px;min-width:64px}.cb .tx{flex:1;min-width:200px}
+.t-LIGHTS{border-left-color:#f0c040}.t-LIGHTS .tm{color:#f0c040}.t-SOUND{border-left-color:#58c8e0}.t-SOUND .tm{color:#58c8e0}
+.t-MUSIC{border-left-color:#b79cff}.t-MUSIC .tm{color:#b79cff}.t-PROJ{border-left-color:#6ea8fe}.t-PROJ .tm{color:#6ea8fe}
+.t-STAGE{border-left-color:#6fd49a}.t-STAGE .tm{color:#6fd49a}.t-NOTE{border-left-color:#777}
+.ab{padding:4px 10px;font-size:12px;border-radius:99px;background:#2c3a30;border-color:#3f6a4c;color:var(--ok)}.ab.no{background:var(--panel2);border-color:var(--line);color:var(--mut)}
+table.cast{border-collapse:collapse;margin:8px 0;font-size:13px;width:100%}table.cast td{border:1px solid var(--line);padding:5px 9px}
+details.cast{margin:14px 0}details.cast summary{cursor:pointer;color:var(--acc);font-weight:600}
+table.rs{width:100%;border-collapse:collapse;margin:6px 0 4px}table.rs th{text-align:left;font-size:12px;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}
+table.rs td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}table.rs td.n{width:36px;color:var(--mut);font-weight:700}
+table.rs td.af{width:34%;color:var(--mut);font-size:13px}table.rs tr.dr td{color:var(--mut);font-style:italic}
+.runh{display:flex;align-items:center;gap:12px}.runh h2{flex:1}
+
+#roleBar{margin-top:8px}
+#callBar{position:fixed;left:0;right:0;top:0;z-index:99;display:none;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 16px;color:#fff}
+#callBar.on{display:flex}#callBar .cb{font-size:min(14vw,72px);font-weight:900;line-height:1.05}#callBar .cc{font-size:20px}
+#callBar button{min-height:56px;min-width:200px;font-size:20px;border-radius:12px}
+#smBar,#standby{display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+body.r-sm.v-script #smBar{display:flex}body.r-team.v-script #standby{display:flex}
+#standby{padding:8px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+#standby.soon{border-color:#b08a2c}#standby.due{background:#3a2e0e;border-color:var(--acc)}
+#standby .lab{font-weight:800;font-size:18px;min-width:44px}#standby .tx{flex:1;min-width:220px;font-size:15px}
+#standby .meta{color:var(--mut);font-size:12px}
+.gobtn{background:var(--ok);color:#06210f;border-color:var(--ok);font-weight:800;font-size:17px;padding:9px 26px}
+#presence{display:inline-flex;gap:6px;flex-wrap:wrap}#presence .pc{padding:3px 9px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mut)}
+#presence .pc.on{color:var(--txt);border-color:#3f6a4c}#presence .pc b{color:var(--ok)}
+#ph{position:fixed;left:0;right:0;height:0;border-top:2px solid var(--acc);z-index:15;pointer-events:none;display:none}
+#ph span{position:absolute;right:6px;top:-18px;background:var(--acc);color:#1a1405;font-size:10px;font-weight:800;padding:1px 7px;border-radius:5px 5px 0 0;letter-spacing:.5px}
+body.v-script.r-on #ph{display:block}
+#jump{position:fixed;right:20px;bottom:250px;z-index:40;display:none;background:var(--acc);color:#1a1405;font-weight:700;border-color:var(--acc)}
+.it.live{background:#25251a;box-shadow:inset 3px 0 0 var(--acc);border-radius:6px}.it.past{opacity:.5}
+.cb{cursor:default}body.r-team .cb{cursor:pointer}
+.cb .tm em{display:block;font-style:normal;font-weight:600;font-size:10px;opacity:.8}
+.cb.done{opacity:.5}.cb.done .tx{text-decoration:line-through;text-decoration-color:#667}
+.cb .by{font-size:11px;color:var(--ok);font-weight:700}
+body.dimmed .cb:not(.hl){opacity:.32}body.dimmed .cb:not(.hl):hover{opacity:.8}
+.cb.stand{outline:3px solid var(--acc);outline-offset:1px;background:#2a2512;opacity:1!important}
+body.r-on .row2t #tChips,body.r-on .row2t #tLbl{display:none}
+.row2t .tm2{display:none;color:var(--mut);font-size:13px;gap:5px;align-items:center}body.r-team.v-script .row2t .tm2{display:flex}
+#role{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.pill.btn{cursor:pointer}.pill.live b{color:var(--ok)}.pill.bad{border-color:var(--warn);color:var(--warn)}
+#sy .bd{padding:14px 18px}#sy input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 12px;color:var(--txt)}
+#sy small{color:var(--mut)}
+table.rs td.n{width:48px}
+body.r-sm #bFolder,body.r-sm #pFolder,body.r-sm #pLoaded,body.r-pm #bFolder,body.r-pm #pFolder,body.r-pm #pLoaded,body.r-view #bFolder,body.r-view #pFolder,body.r-view #pLoaded{display:none}
+body.r-on.v-script #bPrint{display:none}
+body.r-on.v-script:not(.r-team) .row2t{display:none}
+#ph{border-top-color:#e0b550aa}
+#pmBar,#pmBanner{display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+body.r-pm.v-script #pmBar{display:flex}
+#pmBanner{margin-top:6px;padding:7px 12px;border-radius:10px;background:#2a1f3d;border:1px solid #8a63d2;color:#e6dcff}
+.it.pmhl{background:#241a38;box-shadow:inset 4px 0 0 #8a63d2;border-radius:4px}
+h2.it.pmhl{background:#3a2a5c;box-shadow:inset 6px 0 0 #b79cff;padding-left:12px;border-radius:6px}
+.it.pmhl.live{background:#2c2440}
+body.r-pm #scriptView .it{cursor:pointer}
+body.r-pm #scriptView h2.it:hover{background:#2a2145}
+@media print{#ph,#jump,#roleBar{display:none!important}.it.pmhl{background:none!important;box-shadow:none!important}header,#deck,#toast,#banner,.noprint{display:none!important}body{background:#fff;color:#000;padding:0}#runView,#scriptView{display:block!important;padding:0}
+.sv h2{color:#000;border-color:#999;page-break-after:avoid}table.rs th,table.rs td,table.rs td.af{color:#000;border-color:#bbb}.say,.cb{break-inside:avoid;background:#fff;color:#000}.say b,.ab{color:#000}.ab{display:none}.dir{color:#333}}
+@media(max-width:800px){.cue{grid-template-columns:54px 1fr 36px}.cue .id,.cue .dur{display:none}}
+</style>
+</head>
+<body class="setup">
+<header>
+  <div class="row1">
+    <h1>HBCC Christmas 2026 <small>Heaven Came Down, Immanuel Now · Cue Player</small></h1>
+    <span class="pill" id="pLoaded"></span>
+    <span class="pill" id="pFolder"></span>
+    <span class="sp"></span>
+    <select id="role" title="What are you doing tonight?"></select>
+    <span class="pill btn" id="pSync" title="Click to set up sync"></span>
+    <button id="bFolder" class="pri">Choose audio folder</button>
+    <div class="seg msw"><button id="mSetup" class="on">Setup</button><button id="mShow">Show</button></div>
+    <div class="seg"><button id="vCues" class="on">Cues</button><button id="vScript">Script</button><button id="vRun">Team run sheets</button></div>
+  </div>
+  <div class="row2 row2c">
+    <input type="search" id="q" placeholder="Search cue, scene or ID" size="26">
+    <select id="fPart"><option value="0">Both parts</option><option value="1">Part 1</option><option value="2">Part 2</option></select>
+    <label><input type="checkbox" id="fCore"> Core cues only</label>
+    <label><input type="checkbox" id="fMiss"> Missing only</label>
+    <label><input type="checkbox" id="fHave"> Loaded only</label>
+  </div>
+  <div class="row2t"><span style="color:var(--mut);font-size:13px" id="tLbl"></span><span id="tChips"></span><span class="sp" style="flex:1"></span><label class="tm2"><input type="checkbox" id="cFollow" checked> Follow live</label><label class="tm2"><input type="checkbox" id="cHide"> Hide other teams' cues</label><button id="bPrint" class="noprint">Print this sheet</button></div>
+  <div id="roleBar">
+    <div id="smBar"><b>Stage Manager</b><span style="color:var(--mut)">The line on the gold bar is live for every team.</span>
+      <button id="smPrev">◀ Prev</button><button id="smNext">Next ▶</button><span id="presence"></span><span class="sp" style="flex:1"></span><button id="smReset">Reset show</button><a href="#" id="hubLink" style="color:var(--acc,#6aa6ff);margin-left:8px">Production hub ↗</a></div>
+    <div id="pmBar"><b>Production Manager</b><span style="color:var(--mut)">Click any scene (or a line in it) to highlight that scene on every screen. Click the scene heading again to clear.</span><span id="presence2"></span></div>
+    <div id="standby"></div>
+    <div id="pmBanner"></div>
+  </div>
+</header>
+
+<div id="banner"><span id="bannerTxt"></span><span class="sp"></span><button id="bannerBtn" class="pri"></button></div>
+
+<div id="drop">
+  <div><b>Drop audio files here</b> or <button id="bPick">Choose files</button> <input type="file" id="fileIn" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.aif,.aiff,.opus" multiple hidden></div>
+  <div style="font-size:13px;margin-top:6px">Files named with a cue ID (e.g. <code>P1-S01-02.mp3</code>) are matched automatically. Anything else you can assign by hand before it is saved. You can also drop a file straight onto a cue row.</div>
+</div>
+
+<main id="list"></main>
+<div id="scriptView" class="sv"></div>
+<div id="runView" class="sv"></div>
+
+<div id="deck">
+  <div class="ctl">
+    <button id="bFade">Fade all <kbd>Esc</kbd></button>
+    <button id="bStop">Stop all <kbd>Shift+Esc</kbd></button>
+    <label>Volume <input type="range" id="vol" min="0" max="100" value="100" style="width:130px"> <span id="volV">100%</span></label>
+    <label>Fade <input type="range" id="fade" min="0.5" max="6" step="0.5" value="2" style="width:90px"> <span id="fadeV">2s</span></label>
+    <label><input type="checkbox" id="xf" checked> Crossfade music</label>
+    <span class="hint" id="hint"><kbd>↑</kbd><kbd>↓</kbd> select · <kbd>Enter</kbd> play selected &amp; advance</span>
+  </div>
+  <div id="np"></div>
+</div>
+
+<dialog id="rv">
+  <div class="h">Review before saving</div>
+  <div class="bd" id="rvBody"></div>
+  <div class="ft"><span id="rvInfo" style="color:var(--mut);font-size:13px"></span><span class="sp" style="flex:1"></span><button id="rvCancel">Cancel</button><button id="rvOk" class="pri">Save to folder</button></div>
+</dialog>
+<div id="ph"><span id="phL">LIVE</span></div>
+<button id="jump">⤓ Jump to live</button>
+<dialog id="sy"><div class="h">Show sync</div><div class="bd">
+  <label>Sync server address<input id="syAddr" placeholder="192.168.1.20:8080"></label>
+  <small>The Stage Manager's laptop runs <code>node show_server.js</code>, which prints this address. Leave blank if you opened this page from that address, or to sync only between tabs in this browser.</small>
+  <div style="height:10px"></div>
+  <label>Show PIN<input id="syPin" inputmode="numeric" placeholder="shown on the server window"></label>
+  <div style="height:10px"></div>
+  <label>This device's name<input id="syName" placeholder="e.g. Sound laptop"></label>
+</div><div class="ft"><span id="syInfo" style="color:var(--mut);font-size:13px"></span><span class="sp" style="flex:1"></span><button id="syCancel">Cancel</button><button id="syOk" class="pri">Connect</button></div></dialog>
+<div id="callBar"></div>
+<div id="toast"></div>
+
+<script>
+const CUES = /*CUES*/[];
+const SCRIPT = /*SCRIPT*/{};
+const PART_NAMES={1:'Heaven Came Down',2:'Immanuel Now'};
+const AUDIO_EXT=/\.(mp3|wav|m4a|aac|ogg|flac|aif|aiff|opus|webm)$/i;
+const $=s=>document.querySelector(s);
+const byId=new Map(CUES.map(c=>[c.id,c]));
+const files=new Map();            // cueId -> {file,url,name,dur,fs:{dir,name}}
+let rootDir=null, fsMode=!!window.showDirectoryPicker;
+let sel=CUES[0].id, S=JSON.parse(localStorage.getItem('hbccS')||'{}');
+S=Object.assign({fade:2,xf:true,vol:100,mode:'setup',core:false,miss:false,have:false,view:'cues',team:'ALL',rteam:'LIGHTS',role:'FREE',server:'',name:'',hideOthers:false},S);
+const saveS=()=>localStorage.setItem('hbccS',JSON.stringify(S));
+
+/* ---------- IndexedDB (folder handle + fallback storage) ---------- */
+const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('hbcc-cues',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('blobs')};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function kv(store,mode,fn){const db=await idb;if(!db)return null;return new Promise(res=>{const tx=db.transaction(store,mode);const r=fn(tx.objectStore(store));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>res(null)})}
+
+/* ---------- helpers ---------- */
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const clean=s=>s.replace(/\(.*?\)/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const fmt=t=>{if(!isFinite(t))return'–';t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+pad(t%60)};
+const norm=s=>s.toLowerCase().replace(/\.[^.]+$/,'').replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const extOf=n=>(n.match(/\.[^.]+$/)||[''])[0].toLowerCase();
+function folderNames(c){return [`Part ${c.part} - ${PART_NAMES[c.part]}`,`Scene ${pad(c.scene)} - ${c.sname.replace(/[\\/:*?"<>|&]+/g,'').replace(/\s+/g,' ').trim()}`]}
+function fileNameFor(c,ext){return `${c.id}_${clean(c.title)}${ext}`}
+function parseId(name){
+  const s=name.toUpperCase().replace(/\.[^.]+$/,'');
+  const m=s.match(/P\s*([12])[\s_.\-]*S\s*(\d{1,2})[\s_.\-]*(ALT\s*\d{1,2}|X\s*\d{1,2}|\d{1,2})(?!\d)/);
+  if(!m)return null;
+  const t=m[3].replace(/\s/g,''), a=t.match(/^(ALT|X)(\d+)$/);
+  const k=a?a[1]+pad(+a[2]):pad(+t);
+  const id=`P${m[1]}-S${pad(+m[2])}-${k}`;
+  return byId.has(id)?id:null;
+}
+function guessCue(name){
+  const id=parseId(name); if(id)return id;
+  const n=norm(name); if(n.length<5)return null;
+  const hits=CUES.filter(c=>{const t=norm(c.title);return t.length>6&&n.includes(t)});
+  return hits.length===1?hits[0].id:null;
+}
+let toastT;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
+
+/* ---------- storage ---------- */
+async function perm(h,req){
+  if(!h.queryPermission)return true;
+  const o={mode:'readwrite'};
+  if(await h.queryPermission(o)==='granted')return true;
+  return req?(await h.requestPermission(o))==='granted':false;
+}
+async function subdir(c){let d=rootDir;for(const n of folderNames(c))d=await d.getDirectoryHandle(n,{create:true});return d}
+function attach(id,file,fs){
+  const old=files.get(id);if(old&&old.url)URL.revokeObjectURL(old.url);
+  const rec={file,name:file.name,url:URL.createObjectURL(file),dur:null,fs};files.set(id,rec);
+  const a=new Audio();a.preload='metadata';a.src=rec.url;
+  a.onloadedmetadata=()=>{rec.dur=a.duration;render()};
+}
+async function storeCue(id,file){
+  const c=byId.get(id), ext=extOf(file.name)||'.mp3', name=fileNameFor(c,ext);
+  if(fsMode&&rootDir){
+    const prev=files.get(id);
+    if(prev&&prev.fs){try{await prev.fs.dir.removeEntry(prev.fs.name)}catch(e){}}
+    const dir=await subdir(c);
+    const fh=await dir.getFileHandle(name,{create:true});
+    const w=await fh.createWritable();await w.write(file);await w.close();
+    attach(id,await fh.getFile(),{dir,name});
+  }else{
+    const blob=new File([file],name,{type:file.type});
+    await kv('blobs','readwrite',s=>s.put({name,blob},id));
+    attach(id,blob,null);
+  }
+}
+async function removeCue(id){
+  const r=files.get(id);if(!r)return;
+  if(r.fs){try{await r.fs.dir.removeEntry(r.fs.name)}catch(e){toast('Could not delete the file: '+e.message)}}
+  else await kv('blobs','readwrite',s=>s.delete(id));
+  URL.revokeObjectURL(r.url);files.delete(id);render();
+}
+async function walk(dir,depth=0){
+  if(depth>4)return;
+  for await(const [name,h] of dir.entries()){
+    if(h.kind==='directory')await walk(h,depth+1);
+    else if(AUDIO_EXT.test(name)){
+      const id=parseId(name);if(!id)continue;
+      const f=await h.getFile();attach(id,f,{dir,name});
+    }
+  }
+}
+async function scan(){
+  files.forEach(r=>URL.revokeObjectURL(r.url));files.clear();
+  if(fsMode&&rootDir)await walk(rootDir);
+  else{
+    const db=await idb;if(db){await new Promise(res=>{const tx=db.transaction('blobs');const rq=tx.objectStore('blobs').openCursor();rq.onsuccess=()=>{const cur=rq.result;if(cur){attach(cur.key,cur.value.blob,null);cur.continue()}else res()};rq.onerror=()=>res()})}
+  }
+  render();
+}
+async function chooseFolder(){
+  try{rootDir=await window.showDirectoryPicker({mode:'readwrite',id:'hbcc-audio'})}catch(e){return}
+  await kv('kv','readwrite',s=>s.put(rootDir,'dir'));
+  setBanner();await scan();toast(`Folder set: ${rootDir.name}. Found ${files.size} cue file(s).`);
+}
+async function restoreFolder(){
+  if(!fsMode){setBanner();await scan();return}
+  let h=null;try{h=await kv('kv','readonly',s=>s.get('dir'))}catch(e){}
+  if(h){
+    rootDir=h;
+    if(await perm(h,false)){await scan()}
+  }
+  setBanner();render();
+}
+function setBanner(){
+  const b=$('#banner'),t=$('#bannerTxt'),bt=$('#bannerBtn');
+  b.classList.remove('show');bt.onclick=null;
+  if(!fsMode){b.classList.add('show');t.textContent='This browser can’t save into a chosen folder, so files are kept inside the browser instead. Use Chrome or Edge for a real folder on disk.';bt.style.display='none';return}
+  bt.style.display='';
+  if(!rootDir){b.classList.add('show');t.textContent='Choose the folder where your cue audio should live. It is created once and then remembered.';bt.textContent='Choose folder';bt.onclick=chooseFolder;return}
+  perm(rootDir,false).then(ok=>{if(!ok){b.classList.add('show');t.textContent=`Reconnect to “${rootDir.name}” (the browser needs one click after each restart).`;bt.textContent='Reconnect folder';bt.onclick=async()=>{if(await perm(rootDir,true)){setBanner();await scan();toast(`Reloaded ${files.size} cue file(s).`)}}}});
+}
+
+/* ---------- intake / review ---------- */
+let queue=[];
+function openReview(items){
+  if(fsMode&&!rootDir){toast('Choose the audio folder first.');return chooseFolder()}
+  queue=items.map(i=>({file:i.file,cue:i.cue||guessCue(i.file.name)||''}));
+  renderReview();$('#rv').showModal();
+}
+function renderReview(){
+  const used={};queue.forEach(q=>{if(q.cue)used[q.cue]=(used[q.cue]||0)+1});
+  let opts='<option value="">— skip this file —</option>',curS=null;
+  CUES.forEach(c=>{const g=`Part ${c.part} · Scene ${c.scene}: ${c.sname}`;if(g!==curS){if(curS)opts+='</optgroup>';opts+=`<optgroup label="${g}">`;curS=g}
+    opts+=`<option value="${c.id}">${c.id} · ${c.title}${files.has(c.id)?'  (has file)':''}</option>`});opts+='</optgroup>';
+  let bad=0,html='';
+  queue.forEach((q,i)=>{
+    let st='<span class="s bad">Not matched — pick a cue or skip</span>';
+    if(q.cue){const c=byId.get(q.cue);
+      if(used[q.cue]>1){st='<span class="s bad">Two files for one cue</span>';bad++}
+      else if(files.has(q.cue))st='<span class="s rep">Replaces current file</span>';
+      else st='<span class="s ok">New</span>';
+      st+=`<div class="s" style="color:var(--mut)">→ ${folderNames(c).join(' / ')}<br>${fileNameFor(c,extOf(q.file.name)||'.mp3')}</div>`}
+    html+=`<div class="rv"><div class="fn">${q.file.name.replace(/</g,'&lt;')}</div><div><select data-i="${i}">${opts}</select></div><div>${st}</div></div>`});
+  $('#rvBody').innerHTML=html;
+  $('#rvBody').querySelectorAll('select').forEach(s=>{s.value=queue[+s.dataset.i].cue;s.onchange=()=>{queue[+s.dataset.i].cue=s.value;renderReview()}});
+  const n=queue.filter(q=>q.cue).length;
+  $('#rvInfo').textContent=`${n} of ${queue.length} will be saved`;
+  $('#rvOk').disabled=bad>0||n===0;
+}
+$('#rvCancel').onclick=()=>$('#rv').close();
+$('#rvOk').onclick=async()=>{
+  const todo=queue.filter(q=>q.cue);$('#rvOk').disabled=true;let done=0;
+  try{for(const q of todo){await storeCue(q.cue,q.file);done++;$('#rvInfo').textContent=`Saving ${done}/${todo.length}…`}}
+  catch(e){toast('Save failed: '+e.message,5000);console.error(e)}
+  $('#rv').close();render();toast(`Saved ${done} file(s) to ${fsMode?rootDir.name:'browser storage'}.`);
+};
+const audioOnly=l=>[...l].filter(f=>AUDIO_EXT.test(f.name)||f.type.startsWith('audio/'));
+function intake(list,cue){const a=audioOnly(list);if(!a.length)return toast('No audio files found.');openReview(a.map(f=>({file:f,cue})))}
+$('#bPick').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{intake(e.target.files);e.target.value=''};
+let dragN=0;
+addEventListener('dragenter',e=>{if(S.mode!=='setup')return;if([...e.dataTransfer.types].includes('Files')){dragN++;document.body.classList.add('dragging')}});
+addEventListener('dragleave',()=>{dragN=Math.max(0,dragN-1);if(!dragN)document.body.classList.remove('dragging')});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('dragging');document.querySelectorAll('.dropt').forEach(x=>x.classList.remove('dropt'));
+  if(S.mode!=='setup'||!e.dataTransfer.files.length)return;
+  const row=e.target.closest&&e.target.closest('.cue');intake(e.dataTransfer.files,row&&e.dataTransfer.files.length===1?row.dataset.id:undefined)});
+document.addEventListener('dragover',e=>{const r=e.target.closest&&e.target.closest('.cue');document.querySelectorAll('.dropt').forEach(x=>x.classList.remove('dropt'));if(r&&S.mode==='setup')r.classList.add('dropt')});
+
+/* ---------- rendering ---------- */
+const typeTag=c=>c.type.startsWith('Song')?'<span class="tag vox">Vocal</span>':c.type.includes('SFX')?'<span class="tag sfx">SFX</span>':'';
+const catTag=c=>c.cat==='Core'?'':`<span class="tag opt">${c.cat}</span>`;
+function visible(c){
+  const q=$('#q').value.trim().toLowerCase(),p=+$('#fPart').value;
+  if(p&&c.part!==p)return false;
+  if(S.core&&c.cat!=='Core')return false;
+  if(S.miss&&files.has(c.id))return false;
+  if(S.have&&!files.has(c.id))return false;
+  if(q&&!(`${c.id} ${c.title} ${c.sname} ${c.cue}`.toLowerCase().includes(q)))return false;
+  return true;
+}
+const collapsed=new Set();
+function render(){
+  const list=$('#list');let html='',curK=null,buf='',vis=0,have=0;
+  const flush=()=>{if(curK){const [p,s,name]=curK.split('|');html+=`<section class="scene${collapsed.has(curK)?' collapsed':''}" data-k="${curK}"><h2><span class="pn">Part ${p} · Scene ${+s}</span> ${name}<span class="cnt">${have}/${vis} loaded</span></h2><div class="cues">${buf}</div></section>`}buf='';vis=0;have=0};
+  for(const c of CUES){
+    if(!visible(c))continue;
+    const k=`${c.part}|${c.scene}|${c.sname}`;if(k!==curK){flush();curK=k}
+    const f=files.get(c.id),playing=[...active.values()].some(a=>a.id===c.id);
+    vis++;if(f)have++;
+    const act=`<span class="act"><button data-a="up">Upload</button><button data-a="copy" title="Copy the generation prompt">Prompt</button>${f?'<button data-a="rm">Remove</button>':''}</span>`;
+    buf+=`<div class="cue${f?'':' missing'}${sel===c.id?' sel':''}${playing?' playing':''}" data-id="${c.id}">
+      <button class="go" data-a="go" ${f?'':'disabled'} title="${f?'Play':'No audio loaded'}">▶</button>
+      <div class="id">${c.id}</div>
+      <div><div class="t">${c.title}${catTag(c)}${typeTag(c)}</div><div class="sc">${c.cue}</div>${c.note?`<div class="nt" title="${c.note.replace(/"/g,'&quot;')}">⚠ ${c.note}</div>`:''}</div>
+      <div class="dur"><b>${c.dur}</b>${f&&f.dur?`<br>loaded <b>${fmt(f.dur)}</b>`:''}</div>
+      <div class="st ${f?'ok':'no'}" title="${f?f.name:'Missing'}">${f?'✔':'○'}</div>${act}</div>`;
+  }
+  flush();
+  list.innerHTML=html||'<p style="margin:30px;color:var(--mut)">No cues match the filters.</p>';
+  const core=CUES.filter(c=>c.cat==='Core'),coreHave=core.filter(c=>files.has(c.id)).length;
+  $('#pLoaded').innerHTML=`<b>${files.size}</b>/${CUES.length} loaded · core <b>${coreHave}</b>/${core.length}`;
+  $('#pLoaded').className='pill'+(coreHave===core.length?' ok':'');
+  $('#pFolder').innerHTML=fsMode?(rootDir?`Folder: <b>${rootDir.name}</b>`:'<b>No folder chosen</b>'):'Browser storage';
+  $('#pFolder').className='pill'+(fsMode&&!rootDir?' warn':'');
+  ['setup','show'].forEach(m=>document.body.classList.toggle(m,S.mode===m));['cues','script','run'].forEach(v=>document.body.classList.toggle('v-'+v,S.view===v));document.body.classList.toggle('r-sm',S.role==='SM');document.body.classList.toggle('r-team',isTeam());document.body.classList.toggle('r-on',S.role!=='FREE');document.body.classList.toggle('r-view',S.role==='VIEW'||S.role==='PM');document.body.classList.toggle('r-pm',S.role==='PM');$('#hint').innerHTML=S.view==='script'?(isTeam()?'<kbd>Space</kbd> / <kbd>Enter</kbd> = GO your standby cue · click any cue to select it':S.role==='SM'?'<kbd>↓</kbd> <kbd>↑</kbd> step the live line · or just scroll':S.role==='PM'?'Click a scene to highlight it for everyone':'Following the stage manager'):'<kbd>↑</kbd><kbd>↓</kbd> select · <kbd>Enter</kbd> play selected &amp; advance';$('#mSetup').classList.toggle('on',S.mode==='setup');$('#mShow').classList.toggle('on',S.mode==='show');
+  document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+  ['vCues','vScript','vRun'].forEach((id,i)=>$('#'+id).classList.toggle('on',S.view===['cues','script','run'][i]));
+  if(S.view==='script')renderScript();else if(S.view==='run')renderRun();
+}
+
+/* ---------- playback ---------- */
+const active=new Map();let uid=0;
+const isMusic=c=>c.type.startsWith('Music')||c.type.startsWith('Song');
+const applyVol=a=>{a.el.volume=Math.max(0,Math.min(1,S.vol/100*a.gain))};
+function play(id,{adv=false}={}){
+  const c=byId.get(id),f=files.get(id);if(!f)return toast('No audio loaded for '+id);
+  sel=id;
+  const hadMusic=[...active.values()].some(a=>a.music&&!a.fading);
+  if(isMusic(c)&&S.xf)[...active.values()].filter(a=>a.music).forEach(a=>fadeOut(a));
+  const el=new Audio(f.url);
+  el.loop=c.type==='Ambience / SFX'&&/loop/i.test(c.dur);
+  const a={k:++uid,id,c,el,gain:1,music:isMusic(c),fading:false};
+  active.set(a.k,a);
+  if(a.music&&S.xf&&hadMusic){a.gain=0;ramp(a,1,S.fade)}
+  applyVol(a);
+  el.onended=()=>{active.delete(a.k);npRender();render()};
+  el.play().catch(e=>{active.delete(a.k);toast('Playback blocked: '+e.message)});
+  npRender();
+  if(adv){const i=CUES.findIndex(x=>x.id===id);const n=CUES.slice(i+1).find(visible);if(n)sel=n.id}
+  render();scrollSel();
+}
+function ramp(a,to,secs,done){
+  clearInterval(a.t);const from=a.gain,t0=performance.now();
+  if(secs<=0){a.gain=to;applyVol(a);done&&done();return}
+  a.t=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/(secs*1000));a.gain=from+(to-from)*p;applyVol(a);if(p>=1){clearInterval(a.t);done&&done()}},30);
+}
+function stopNow(a){clearInterval(a.t);a.el.pause();a.el.src='';active.delete(a.k);npRender();render()}
+function fadeOut(a){if(a.fading)return;a.fading=true;ramp(a,0,S.fade,()=>stopNow(a))}
+function fadeAll(){active.forEach(fadeOut)}
+function stopAll(){[...active.values()].forEach(stopNow)}
+function npRender(){
+  const np=$('#np');
+  const have=new Set([...np.children].map(x=>x.dataset.k));
+  active.forEach(a=>{if(!have.has(String(a.k))){
+    const d=document.createElement('div');d.className='npi';d.dataset.k=a.k;
+    d.innerHTML=`<div class="n"><span>${a.c.id} · ${a.c.title}</span></div><div class="bar"><i></i></div><div class="b"><span class="tm"></span><span style="flex:1"></span><label><input type="checkbox" class="lp"> loop</label><button data-n="fade">Fade</button><button data-n="stop">Stop</button></div>`;
+    d.querySelector('.lp').checked=a.el.loop;
+    d.querySelector('.lp').onchange=e=>a.el.loop=e.target.checked;
+    d.querySelector('[data-n=fade]').onclick=()=>fadeOut(a);
+    d.querySelector('[data-n=stop]').onclick=()=>stopNow(a);
+    np.appendChild(d)}});
+  [...np.children].forEach(ch=>{if(!active.has(+ch.dataset.k))ch.remove()});
+}
+setInterval(()=>{active.forEach(a=>{const d=$(`#np [data-k="${a.k}"]`);if(!d)return;const du=a.el.duration;d.querySelector('.bar i').style.width=(isFinite(du)&&du?a.el.currentTime/du*100:0)+'%';d.querySelector('.tm').textContent=fmt(a.el.currentTime)+' / '+fmt(du)+(a.fading?' · fading':'')})},120);
+function scrollSel(){const r=document.querySelector(`.cue[data-id="${sel}"]`);if(r){const b=r.getBoundingClientRect(),h=document.querySelector('header').offsetHeight+60;if(b.top<h||b.bottom>innerHeight-240)r.scrollIntoView({block:'center',behavior:'smooth'})}}
+
+/* ---------- script + team run sheets ---------- */
+const TEAMS=[['LIGHTS','Lights'],['SOUND','Sound'],['MUSIC','Music'],['PROJ','Pro-P'],['STAGE','Set / Stage']];
+const TNAME=Object.fromEntries(TEAMS.concat([['NOTE','Note']]));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fm=s=>esc(s).replace(/\*([^*]+)\*/g,'<i>$1</i>');
+const abtn=ids=>(ids||[]).map(id=>{const c=byId.get(id),ok=files.has(id);return `<button class="ab${ok?'':' no'}" data-play="${id}" ${ok?'':'disabled'} title="${esc(c.title)}${ok?'':' (no audio loaded)'}">▶ ${id.replace(/^P\d-/,'')} · ${esc(c.title.length>26?c.title.slice(0,25)+'…':c.title)}</button>`}).join(' ');
+const snip=(s,n=95)=>{s=s.replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+function teamBar(ids,key){
+  $('#tLbl').textContent=key==='team'?'Highlight cues for:':'Team:';
+  const opts=(key==='team'?[['ALL','All teams']]:[]).concat(TEAMS);
+  $('#tChips').innerHTML=opts.map(([k,n])=>`<span class="chip${S[key]===k?' on':''}" data-t="${k}" data-key="${key}">${n}</span>`).join(' ');
+}
+/* ---------- live show: flattened script, roles, playhead ---------- */
+const LETTER={LIGHTS:'L',SOUND:'S',MUSIC:'M',PROJ:'P',STAGE:'T'};
+const ROLES=[['FREE','No role (browse)'],['SM','Stage Manager'],['PM','Production Manager'],['LIGHTS','Lights'],['SOUND','Sound'],['MUSIC','Music'],['PROJ','Pro-P'],['STAGE','Set / Stage'],['VIEW','Viewer (follow only)']];
+const ITEMS=[],TEAMCUES={LIGHTS:[],SOUND:[],MUSIC:[],PROJ:[],STAGE:[]},CUEBY={};
+SCRIPT.scenes.forEach(s=>{ITEMS.push({k:'h',s,gi:ITEMS.length});s.items.forEach(it=>{it.gi=ITEMS.length;ITEMS.push({k:it.t,it,s,gi:it.gi});
+  if(it.t==='cue')it.cues.forEach((c,j)=>{c.uid='c'+it.gi+'_'+j;c.gi=it.gi;CUEBY[c.uid]=c;if(TEAMCUES[c.team])TEAMCUES[c.team].push(c)})})});
+Object.keys(TEAMCUES).forEach(k=>TEAMCUES[k].forEach((c,n)=>{c.n=n+1;c.label=LETTER[k]+(n+1)}));
+const isTeam=()=>!!TEAMCUES[S.role];
+const ST={live:+(localStorage.getItem('hbccLive')||-1),fired:JSON.parse(localStorage.getItem('hbccFired')||'{}'),manual:null,follow:true,peers:{},scene:localStorage.getItem('hbccScene')||null};
+const sk=s=>s.part+'-'+s.num;
+const saveLive=()=>{if(ST.scene)localStorage.setItem('hbccScene',ST.scene);else localStorage.removeItem('hbccScene');localStorage.setItem('hbccLive',ST.live);localStorage.setItem('hbccFired',JSON.stringify(ST.fired))};
+const hhh=()=>document.querySelector('header').offsetHeight;
+const readY=()=>{const d=$('#deck').offsetHeight;return hhh()+(innerHeight-hhh()-d)*0.3};
+let progAt=0;
+function scrollToItem(gi,smooth){
+  const els=[...document.querySelectorAll('#scriptView [data-i]')];const el=els.find(e=>+e.dataset.i>=gi)||els[els.length-1];if(!el)return;
+  const top=el.getBoundingClientRect().top+scrollY-readY()+Math.min(28,el.offsetHeight/2);
+  progAt=performance.now();scrollTo({top:Math.max(0,top),behavior:smooth?'smooth':'instant'});
+}
+function itemAtY(y){for(const d of [0,8,-8,18,-18,32,-32,60,-60]){const el=document.elementFromPoint(innerWidth/2,y+d),n=el&&el.closest&&el.closest('#scriptView [data-i]');if(n)return +n.dataset.i}return null}
+function pointerCue(){if(!isTeam())return null;if(ST.manual&&CUEBY[ST.manual])return CUEBY[ST.manual];return TEAMCUES[S.role].find(c=>!ST.fired[c.uid])||null}
+function applyLive(){
+  document.querySelectorAll('#scriptView .it').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('live',i===ST.live);e.classList.toggle('past',ST.live>=0&&i<ST.live)});
+  const ptr=pointerCue();
+  document.querySelectorAll('#scriptView .cb').forEach(e=>{const u=e.dataset.uid;e.classList.toggle('done',!!ST.fired[u]);e.classList.toggle('stand',!!ptr&&ptr.uid===u);const by=e.querySelector('.by');if(by)by.textContent=ST.fired[u]?'✓ '+TNAME[ST.fired[u]]:''});
+  document.querySelectorAll('#scriptView .it').forEach(e=>e.classList.toggle('pmhl',!!ST.scene&&e.dataset.s===ST.scene));
+  const bn=$('#pmBanner'),sc=ST.scene&&SCRIPT.scenes.find(s=>sk(s)===ST.scene);
+  if(sc){bn.style.display='flex';bn.innerHTML=`<span>📍 <b>Production Manager:</b> Part ${sc.part} · Scene ${sc.num} · ${esc(sc.title)}</span><span class="sp" style="flex:1"></span><button id="pmShow">Show me</button>${S.role==='PM'?'<button id="pmClear">Clear</button>':''}`}else{bn.style.display='none';bn.innerHTML=''}
+  renderStandby();renderPresence();
+}
+function setScene(k,sendIt){ST.scene=k;saveLive();applyLive();if(sendIt)send({t:'scene',scene:k})}
+function renderStandby(){
+  const el=$('#standby');if(!isTeam()){el.innerHTML='';return}
+  const c=pointerCue(),T=S.role,all=TEAMCUES[T],done=all.filter(x=>ST.fired[x.uid]).length;
+  if(!c){el.className='';el.innerHTML=`<span class="lab">✔</span><span class="tx"><b>${TNAME[T]}: all ${all.length} cues done.</b></span><button id="gBack">◀ Back one</button>`;return}
+  const d=c.gi-ST.live,sc=ITEMS[c.gi].s;
+  const cls=ST.live<0?'':d<=0?'due':d<=3?'soon':'';
+  const when=ST.live<0?'show not started':d<=0?'<b style="color:var(--acc)">DUE: the live line has reached this cue</b>':`live line is ${d} step${d>1?'s':''} before this cue`;
+  const foreign=c.team!==T?` <span class="tag opt">${TNAME[c.team]} cue (selected)</span>`:'';
+  el.className=cls;
+  el.innerHTML=`<span class="lab" style="color:var(--acc)">${c.label}</span><span class="tx">${fm(c.text)}${foreign}${c.added?' <span class="tag opt">added</span>':''}<div class="meta">${TNAME[T]} standby · Part ${sc.part} · Scene ${sc.num} ${esc(sc.title)} · ${when} · ${done}/${all.length} done${ST.manual?' · <a href="#" id="gAuto" style="color:var(--blue)">back to my next cue</a>':''}</div></span>${abtn(c.go||(c.audio?[c.audio[0]]:[]))}<button id="gBack">◀ Back</button><button id="gSkip">Skip</button><button id="gGo" class="gobtn">GO ▶</button>`;
+}
+function renderPresence(){
+  const el=$('#presence');if(!el)return;const now=Date.now();
+  el.innerHTML=TEAMS.map(([k,n])=>{const ps=Object.values(ST.peers).filter(p=>p.role===k&&now-p.ts<12000),all=TEAMCUES[k],done=all.filter(x=>ST.fired[x.uid]).length;
+    const nx=ps.length&&ps[0].ptr&&CUEBY[ps[0].ptr]?CUEBY[ps[0].ptr].label:'';
+    return `<span class="pc${ps.length?' on':''}">${n} ${ps.length?'<b>●</b>'+(ps.length>1?' ×'+ps.length:''):'○ offline'} · ${done}/${all.length}${nx?' · next '+nx:''}</span>`}).join('');
+}
+function setLive(gi,send){ST.live=gi;saveLive();applyLive();if(send&&S.role==='SM')sendThrottled({t:'pos',pos:gi})}
+function stepLive(d){
+  const els=[...document.querySelectorAll('#scriptView .it')];if(!els.length)return;
+  let i=0;els.forEach((e,k)=>{if(+e.dataset.i<=ST.live)i=k});
+  const tgt=els[Math.max(0,Math.min(els.length-1,i+d))];setLive(+tgt.dataset.i,true);scrollToItem(+tgt.dataset.i,true);
+}
+function fire(c,skip){
+  if(!skip){
+    const ids=c.go||(c.audio?[c.audio[0]]:[]);
+    if(ids.length){
+      if(!ids.some(id=>files.has(id))){toast(`No audio loaded for ${ids[0]}. Load it, or press Skip.`,4000);return}
+      ids.forEach(id=>files.has(id)&&play(id));
+    }else if(c.team==='MUSIC'&&/fade/i.test(c.text)){active.forEach(a=>{if(a.music)fadeOut(a)})}
+  }
+  ST.fired[c.uid]=c.team;ST.manual=null;saveLive();send({t:'fire',uid:c.uid,team:c.team,on:true});applyLive();
+}
+function goPtr(){const c=pointerCue();if(c)fire(c,false)}
+function backOne(){
+  if(!isTeam())return;const all=TEAMCUES[S.role];
+  let idx=all.findIndex(c=>!ST.fired[c.uid]);if(idx<0)idx=all.length;
+  const prev=all[idx-1];ST.manual=null;if(!prev){applyLive();return}
+  delete ST.fired[prev.uid];saveLive();send({t:'fire',uid:prev.uid,team:prev.team,on:false});applyLive();
+}
+
+/* ---------- sync (relay server on the LAN, or tabs in the same browser) ---------- */
+const CID=Math.random().toString(36).slice(2,9);
+let es=null,bc=null,postFn=null,syncMode='none',lastSend=0,pend=null;
+function send(m){m.id=CID;m.role=S.role;m.name=S.name||'';if(postFn)postFn(m)}
+function sendThrottled(m){const now=performance.now();if(now-lastSend>70){lastSend=now;send(m)}else{clearTimeout(pend);pend=setTimeout(()=>{lastSend=performance.now();send(m)},70)}}
+function setSync(mode,detail){
+  syncMode=mode;const p=$('#pSync');p.className='pill btn';
+  p.innerHTML=mode==='server'?`Live sync <b>● connected</b>`:mode==='tabs'?`Sync: <b>this browser only</b>`:mode==='retry'?'Sync: reconnecting…':'Sync: off';
+  if(mode==='server')p.classList.add('live');if(mode==='retry')p.classList.add('bad');p.title=(detail||'')+' (click to change)';
+}
+function startBC(){
+  try{bc=new BroadcastChannel('hbcc-show');bc.onmessage=e=>recv(e.data);postFn=m=>bc.postMessage(m);setSync('tabs','Only tabs in this browser are linked');bc.postMessage({t:'sync?',id:CID})}catch(e){setSync('none')}
+}
+function startSync(){
+  if(es){es.close();es=null}if(bc){bc.close();bc=null}postFn=null;
+  let base=(S.server||'').trim();
+  if(!base&&/^https?:$/.test(location.protocol)&&location.port)base=location.origin;
+  try{const qp=new URLSearchParams(location.search).get('pin');if(qp&&!S.pin){S.pin=qp;saveS()}}catch(e){}
+  const PQ=S.pin?'?pin='+encodeURIComponent(S.pin):'';
+  if(!base){startBC();return}
+  if(!/^https?:\/\//.test(base))base='http://'+base;base=base.replace(/\/+$/,'');
+  let opened=false;
+  try{
+    es=new EventSource(base+'/events'+PQ);
+    es.onopen=()=>{opened=true;setSync('server',base)};
+    es.onmessage=e=>{try{recv(JSON.parse(e.data))}catch(x){}};
+    es.onerror=()=>{if(!opened){es.close();es=null;startBC();toast('Could not connect. Check the address and the show PIN. Using this browser only for now.',5000)}else setSync('retry',base)};
+    postFn=m=>fetch(base+'/msg'+PQ,{method:'POST',body:JSON.stringify(m),headers:{'Content-Type':'text/plain'}}).catch(()=>setSync('retry',base));
+  }catch(e){startBC()}
+}
+function recv(m){
+  if(!m||m.id===CID)return;
+  if(m.t==='snapshot'){ST.fired=m.fired||{};if(Number.isInteger(m.pos))ST.live=m.pos;ST.scene=m.scene||null;saveLive();applyLive();if(S.view==='script'&&ST.live>=0&&S.role!=='FREE'&&S.role!=='PM')scrollToItem(ST.live,false)}
+  else if(m.t==='pos'){ST.live=m.pos;saveLive();applyLive();if(S.view==='script'&&S.role!=='SM'&&S.role!=='FREE'&&S.role!=='PM'&&ST.follow)scrollToItem(ST.live,true)}
+  else if(m.t==='scene'){ST.scene=m.scene||null;saveLive();applyLive()}
+  else if(m.t==='fire'){if(m.on)ST.fired[m.uid]=m.team;else delete ST.fired[m.uid];saveLive();applyLive()}
+  else if(m.t==='reset'){ST.fired={};ST.manual=null;ST.live=-1;ST.scene=null;saveLive();applyLive();toast('Show reset by the stage manager')}
+  else if(m.t==='hello'){ST.peers[m.id]={role:m.role,name:m.name,ptr:m.ptr,ts:Date.now()};renderPresence()}
+  else if(m.t==='msg')callIn(m.msg);
+  else if(m.t==='ack'){if(CALLQ[m.mid]&&m.cid===CID)dismissCall(m.mid)}
+  else if(m.t==='sync?'&&bc){send({t:'snapshot',pos:ST.live,fired:ST.fired,scene:ST.scene})}
+}
+
+/* ---------- calls from the production hub (Stand by / GO / Hold / alerts) ---------- */
+const CALLQ={};
+function callAddressed(m){
+  if(!m||!['call','standby','alert'].includes(m.kind)||(m.from&&m.from.cid===CID))return false;
+  const R=S.role;if(!R||R==='FREE')return false;
+  if(m.kind==='alert')return R==='PM'||(m.targets||[]).includes(R)||m.to===R;
+  if(m.targets&&m.targets.length)return m.targets.includes(R);
+  return m.to==='ALL'||m.to===R;
+}
+function callIn(m){
+  if(!callAddressed(m))return;CALLQ[m.id]=m;renderCall();
+  try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}
+  try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=m.kind==='alert'?880:700;g.gain.value=.25;o.start();o.stop(a.currentTime+.35)}catch(e){}
+}
+function dismissCall(id){delete CALLQ[id];renderCall()}
+function ackCall(id,v){send({t:'ack',mid:id,v});dismissCall(id)}
+function renderCall(){
+  const ids=Object.keys(CALLQ),b=$('#callBar');
+  if(!ids.length){b.className='';b.innerHTML='';return}
+  const m=CALLQ[ids[ids.length-1]],T=String(m.text).toUpperCase();
+  b.style.background=m.kind==='alert'?'#b3261e':m.kind==='standby'?'#8a6a00':T==='GO'?'#13783f':T==='HOLD'?'#b3261e':'#1e4f9c';
+  b.className='on';
+  const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  b.innerHTML=`<div class="cc">${esc(m.from.name||m.from.role)}</div><div class="cb">${esc(m.text)}</div>${m.cue?`<div class="cc">${esc(m.cue)}</div>`:''}
+   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${m.kind==='standby'?`<button class="pri" data-ack="${m.id}" data-v="ready" style="background:#34c77b;color:#04170d">READY</button><button data-ack="${m.id}" data-v="notready">Not ready</button>`:`<button class="pri" data-ack="${m.id}" data-v="got" style="background:#fff;color:#111">Got it</button>`}</div>
+   ${ids.length>1?`<div class="cc">+${ids.length-1} more</div>`:''}`;
+}
+$('#callBar').addEventListener('click',e=>{const b=e.target.closest('[data-ack]');if(b)ackCall(b.dataset.ack,b.dataset.v)});
+setInterval(()=>{if(postFn){const c=pointerCue();send({t:'hello',dev:'player',role:S.role,name:S.name||'',ptr:c?c.uid:null})}renderPresence()},3500);
+
+function renderScript(){
+  const T=isTeam(),hideO=T&&!!S.hideOthers;
+  document.body.classList.toggle('dimmed',T);
+  if(S.role==='FREE')teamBar(0,'team');
+  const showCue=c=>T?(!hideO||c.team===S.role):S.role!=='FREE'||S.team==='ALL'||c.team===S.team;
+  let h='';
+  for(const p of [1,2]){if(SCRIPT.cast&&SCRIPT.cast[p])h+=`<details class="cast"><summary>Part ${p} cast &amp; crew</summary><table class="cast">${SCRIPT.cast[p].map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')}</table></details>`}
+  for(const row of ITEMS){
+    const it=row.it,gi=row.gi;
+    if(row.k==='h')h+=`<h2 class="it" data-i="${gi}" data-s="${sk(row.s)}"><span class="pn">Part ${row.s.part} · Scene ${row.s.num}</span> ${esc(row.s.title)}<small>${esc(row.s.loc)}</small></h2>`+(row.s.items.length?'':'<p class="dir">No script written yet.</p>');
+    else if(row.k==='say')h+=`<div class="it say" data-i="${gi}" data-s="${sk(row.s)}"><b>${esc(it.who)}</b> ${fm(it.text)}${it.audio?' '+abtn(it.audio):''}</div>`;
+    else if(row.k==='dir')h+=`<div class="it dir" data-i="${gi}" data-s="${sk(row.s)}">${fm(it.text)}${it.audio?' '+abtn(it.audio):''}</div>`;
+    else if(row.k==='seg')h+=`<div class="it seg-h" data-i="${gi}" data-s="${sk(row.s)}">${esc(it.text)} ${abtn(it.audio)}</div>`;
+    else{
+      const cs=it.cues.filter(showCue);if(!cs.length)continue;
+      h+=`<div class="it" data-i="${gi}" data-s="${sk(row.s)}">`+cs.map(c=>`<div class="cb t-${c.team}${T&&c.team===S.role?' hl':''}" data-uid="${c.uid}"><span class="tm">${c.label||''}<em>${TNAME[c.team]||c.team}</em></span><span class="tx">${fm(c.text)}${c.added?' <span class="tag opt">added</span>':''}</span>${abtn(c.audio)}<span class="by"></span></div>`).join('')+'</div>';
+    }
+  }
+  $('#scriptView').innerHTML=h;
+  $('#cHide').checked=!!S.hideOthers;$('#cFollow').checked=ST.follow;
+  applyLive();placePH();
+}
+function placePH(){const ph=$('#ph');if(!ph)return;ph.style.top=readY()+'px';$('#phL').textContent=S.role==='SM'?'PLAYHEAD':'LIVE'}
+
+function renderRun(){
+  teamBar(0,'rteam');const T=S.rteam,tn=TNAME[T];
+  let h=`<div class="runh"><h2 style="border:0">${tn} run sheet</h2></div><div style="color:var(--mut);font-size:13px">HBCC Christmas 2026 · Heaven Came Down, Immanuel Now${T==='STAGE'?' · includes stage directions (shown in italics)':''}</div>`;
+  let total=0;
+  for(const s of SCRIPT.scenes){
+    let rows='',n=0,last='Scene start';
+    for(const it of s.items){
+      if(it.t==='say'){last=`${it.who?it.who+': ':''}${it.text}`}
+      else if(it.t==='dir'){if(T==='STAGE'){n++;rows+=`<tr class="dr"><td class="n"></td><td class="af">${esc(snip(last))}</td><td>${fm(it.text)}</td></tr>`}last=`*${it.text}*`.replace(/\*/g,'')}
+      else if(it.t==='seg'){last=it.text}
+      else for(const c of it.cues){if(c.team===T){n++;total++;rows+=`<tr><td class="n">${c.label||n}</td><td class="af">${last==='Scene start'?'<b>Scene start</b>':'After: '+esc(snip(last))}</td><td>${fm(c.text)} ${abtn(c.audio)}</td></tr>`}}
+    }
+    h+=`<h2><span class="pn">Part ${s.part} · Scene ${s.num}</span> ${esc(s.title)}<small>${esc(s.loc)}</small></h2>`;
+    h+=rows?`<table class="rs"><tr><th>#</th><th>Trigger</th><th>${T==='STAGE'?'Action / set':'Cue'}</th></tr>${rows}</table>`:`<p class="dir">No ${tn} cues in this scene.</p>`;
+  }
+  $('#runView').innerHTML=h;
+}
+$('#tChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;S[c.dataset.key]=c.dataset.t;saveS();render()});
+$('#vCues').onclick=()=>{S.view='cues';saveS();render()};$('#vScript').onclick=()=>{S.view='script';saveS();render();scrollTo(0,0)};$('#vRun').onclick=()=>{S.view='run';saveS();render();scrollTo(0,0)};
+$('#bPrint').onclick=()=>print();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)play(b.dataset.play)});
+
+/* ---------- live show wiring ---------- */
+$('#role').innerHTML=ROLES.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('#role').value=S.role;
+$('#role').onchange=e=>{S.role=e.target.value;ST.manual=null;if(S.role!=='FREE')S.view='script';saveS();e.target.blur();render();if(S.view==='script'&&ST.live>=0)scrollToItem(ST.live,false)};
+$('#cHide').onchange=e=>{S.hideOthers=e.target.checked;saveS();render()};
+$('#cFollow').onchange=e=>{ST.follow=e.target.checked;$('#jump').style.display='none';if(ST.follow&&ST.live>=0)scrollToItem(ST.live,true)};
+$('#jump').onclick=()=>{ST.follow=true;$('#cFollow').checked=true;$('#jump').style.display='none';scrollToItem(ST.live,true)};
+$('#smPrev').onclick=()=>stepLive(-1);$('#smNext').onclick=()=>stepLive(1);
+$('#smReset').onclick=()=>{if(confirm('Reset the show for everyone? This clears all fired cues and the live line.')){ST.fired={};ST.live=-1;ST.manual=null;ST.scene=null;saveLive();send({t:'reset'});applyLive();toast('Show reset')}};
+$('#standby').addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;e.preventDefault();
+  if(b.id==='gGo')goPtr();else if(b.id==='gSkip'){const c=pointerCue();if(c)fire(c,true)}else if(b.id==='gBack')backOne();else if(b.id==='gAuto'){ST.manual=null;applyLive()}});
+$('#scriptView').addEventListener('click',e=>{
+  if(e.target.closest('[data-play],button,summary,a'))return;
+  const cb=e.target.closest('.cb'),it=e.target.closest('.it');
+  if(isTeam()){if(cb){ST.manual=cb.dataset.uid;applyLive()}}
+  else if(S.role==='SM'&&it){setLive(+it.dataset.i,true);scrollToItem(+it.dataset.i,true)}
+  else if(S.role==='PM'&&it){const k=it.dataset.s,isH=it.tagName==='H2';setScene(isH&&ST.scene===k?null:k,true)}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('#pmShow,#pmClear');if(!b)return;
+  if(b.id==='pmClear')setScene(null,true);else{const el=document.querySelector(`#scriptView h2[data-s="${ST.scene}"]`);if(el){progAt=performance.now();scrollTo({top:el.getBoundingClientRect().top+scrollY-hhh()-70,behavior:'smooth'})}}});
+let phRaf=0;
+addEventListener('scroll',()=>{
+  if(S.view!=='script'||S.role!=='SM'||performance.now()-progAt<700||phRaf)return;
+  phRaf=requestAnimationFrame(()=>{phRaf=0;const gi=itemAtY(readY());if(gi!==null&&gi!==ST.live)setLive(gi,true)});
+},{passive:true});
+['wheel','touchmove'].forEach(ev=>addEventListener(ev,()=>{if(S.view==='script'&&isTeam()||S.view==='script'&&S.role==='VIEW'){if(ST.follow){ST.follow=false;$('#cFollow').checked=false;$('#jump').style.display='block'}}},{passive:true}));
+addEventListener('resize',placePH);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)});
+$('#pSync').onclick=()=>{$('#syAddr').value=S.server||'';$('#syPin').value=S.pin||'';$('#syName').value=S.name||'';$('#syInfo').textContent=syncMode==='server'?'Connected.':syncMode==='tabs'?'Linked to tabs in this browser only.':'';$('#sy').showModal()};
+$('#syCancel').onclick=()=>$('#sy').close();
+$('#syOk').onclick=()=>{S.server=$('#syAddr').value.trim();S.pin=$('#syPin').value.trim();S.name=$('#syName').value.trim();saveS();$('#sy').close();startSync()};
+
+/* ---------- events ---------- */
+$('#list').addEventListener('click',e=>{
+  const h=e.target.closest('h2');if(h){const k=h.parentElement.dataset.k;collapsed.has(k)?collapsed.delete(k):collapsed.add(k);return render()}
+  const row=e.target.closest('.cue');if(!row)return;const id=row.dataset.id,btn=e.target.closest('button');
+  if(!btn){sel=id;return render()}
+  const a=btn.dataset.a;
+  if(a==='go')play(id);
+  else if(a==='up'){const i=document.createElement('input');i.type='file';i.accept='audio/*';i.onchange=()=>intake(i.files,id);i.click()}
+  else if(a==='copy'){navigator.clipboard.writeText(byId.get(id).prompt).then(()=>toast('Prompt copied'),()=>toast('Copy blocked by the browser'))}
+  else if(a==='rm'){if(confirm(`Delete the audio for ${id}${fsMode?' from the folder':''}?`))removeCue(id)}
+});
+$('#bFolder').onclick=chooseFolder;
+$('#bFade').onclick=fadeAll;$('#bStop').onclick=stopAll;
+$('#mSetup').onclick=()=>{S.mode='setup';saveS();render()};$('#mShow').onclick=()=>{S.mode='show';saveS();render()};
+$('#vol').oninput=e=>{S.vol=+e.target.value;$('#volV').textContent=S.vol+'%';active.forEach(applyVol);saveS()};
+$('#fade').oninput=e=>{S.fade=+e.target.value;$('#fadeV').textContent=S.fade+'s';saveS()};
+$('#xf').onchange=e=>{S.xf=e.target.checked;saveS()};
+[['#fCore','core'],['#fMiss','miss'],['#fHave','have']].forEach(([s,k])=>$(s).onchange=e=>{S[k]=e.target.checked;saveS();render()});
+$('#q').oninput=render;$('#fPart').onchange=render;
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,select,textarea,dialog'))return;
+  if(e.key==='Escape'){e.preventDefault();e.shiftKey?stopAll():fadeAll();return}
+  if(S.view==='script'&&isTeam()&&(e.key===' '||e.key==='Enter')){e.preventDefault();goPtr();return}
+  if(S.view==='script'&&S.role==='SM'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();stepLive(e.key==='ArrowDown'?1:-1);return}
+  if(S.view!=='cues'&&(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Enter'))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();const v=CUES.filter(visible),i=v.findIndex(c=>c.id===sel),n=v[Math.max(0,Math.min(v.length-1,i+(e.key==='ArrowDown'?1:-1)))];
+    if(n){sel=n.id;render();scrollSel()}return}
+  if(e.key==='Enter'){e.preventDefault();play(sel,{adv:true})}
+});
+addEventListener('beforeunload',e=>{if(active.size){e.preventDefault();e.returnValue=''}});
+addEventListener('resize',render);
+
+/* ---------- init ---------- */
+$('#vol').value=S.vol;$('#volV').textContent=S.vol+'%';$('#fade').value=S.fade;$('#fadeV').textContent=S.fade+'s';$('#xf').checked=S.xf;
+$('#fCore').checked=S.core;$('#fMiss').checked=S.miss;$('#fHave').checked=S.have;
+render();restoreFolder();startSync();
+$('#hubLink').onclick=e=>{e.preventDefault();let b=(S.server||location.origin||'').trim();if(!/^https?:\/\//.test(b))b='http://'+b;window.open(b.replace(/\/+$/,'')+'/hub'+(S.pin?'?pin='+encodeURIComponent(S.pin):''),'_blank')};if(S.view==='script'&&ST.live>=0)setTimeout(()=>scrollToItem(ST.live,false),50);
+window.__hbcc={setScene,files,CUES,parseId,guessCue,play,active,ST,ITEMS,TEAMCUES,CUEBY,fire,pointerCue,get S(){return S}};
+</script>
+</body>
+</html>

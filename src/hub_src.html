@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14161b">
+<title>HBCC Production Hub</title>
+<style>
+:root{--bg:#14161b;--p1:#1d2027;--p2:#262a33;--line:#343945;--tx:#eceff4;--mu:#9aa3b2;--ok:#34c77b;--bad:#ff5d5d;--warn:#f5b301;--acc:#6aa6ff;
+--LIGHTS:#f5b301;--SOUND:#4aa3ff;--MUSIC:#b583ff;--PROJ:#2fd1a3;--STAGE:#ff7a59;--SM:#d0d5de;--PM:#ff6fae;--VIEW:#9aa3b2;--FREE:#9aa3b2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:active{filter:brightness(1.25)}button.pri{background:var(--acc);color:#07101f;border-color:var(--acc);font-weight:700}
+button.ok{background:var(--ok);color:#04170d;border-color:var(--ok);font-weight:700}button.bad{background:var(--bad);color:#210303;border-color:var(--bad);font-weight:700}
+button.sm{min-height:34px;padding:4px 10px;font-size:14px;border-radius:9px}
+input,select,textarea{background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+h2{margin:0 0 8px;font-size:17px}h3{margin:14px 0 6px;font-size:14px;color:var(--mu);text-transform:none;letter-spacing:0}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}.mu{color:var(--mu)}.sm-t{font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:13px;background:var(--p2);border:1px solid var(--line);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mu);display:inline-block}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+#login{max-width:460px;margin:0 auto;padding:22px 16px}#login h1{font-size:22px;margin:6px 0 2px}
+#app{display:flex;flex-direction:column;height:100dvh}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--p1);border-bottom:1px solid var(--line)}
+header .t{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main{flex:1;overflow:auto;padding:10px 12px 14px;-webkit-overflow-scrolling:touch}
+nav{display:flex;background:var(--p1);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:6px 0 4px;min-height:52px;font-size:12px;color:var(--mu);position:relative}
+nav button b{display:block;font-size:19px;line-height:1.1}nav button.on{color:var(--tx);box-shadow:inset 0 2px 0 var(--acc)}
+nav .bg{position:absolute;top:2px;right:calc(50% - 22px);background:var(--bad);color:#fff;border-radius:9px;font-size:11px;min-width:18px;padding:0 4px}
+.tab{display:none}.tab.on{display:block}
+.cue{display:inline-block;border-radius:7px;padding:1px 8px;margin:2px 4px 2px 0;font-size:13px;font-weight:600;color:#10131a;background:var(--mu)}
+.cue.done{opacity:.4;text-decoration:line-through}
+.msg{border-left:4px solid var(--line);padding:6px 10px;margin:0 0 8px;background:var(--p1);border-radius:0 10px 10px 0}
+.msg.call{border-color:var(--warn)}.msg.standby{border-color:var(--warn)}.msg.alert{border-color:var(--bad)}.msg.me{background:#1b2a3d}
+.msg .h{font-size:12px;color:var(--mu)}.msg .tx{font-size:16px;word-break:break-word}.msg .tx.big{font-weight:800;font-size:19px}
+.ack{font-size:12px;color:var(--ok)}.ack.n{color:var(--bad)}
+.q{display:flex;gap:6px;overflow:auto;padding:2px 0 8px}.q button{flex:none}
+.sc{font-weight:800;margin:16px 0 4px;padding:8px 10px;border-radius:10px;background:var(--p2);border:1px solid var(--line)}
+.sc.hl{outline:3px solid var(--PM);background:#3a2030}.sc.cur{border-color:var(--acc)}
+.ln{padding:6px 8px;border-radius:8px;border-left:3px solid transparent;font-size:16px}
+.ln .w{color:var(--mu);font-weight:600;font-size:13px}.ln.dir{color:var(--mu);font-style:italic}
+.ln.cur{background:#1e2c46;border-left-color:var(--acc)}.ln.past{opacity:.55}
+.nb{background:var(--warn);color:#201800;border-radius:8px;padding:0 6px;font-size:12px;font-weight:700;margin-left:6px}
+#followBtn{position:fixed;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 4px 14px #0008}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mu);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}.over{color:var(--bad)}.under{color:var(--ok)}tr.cur td{background:#1e2c46}
+.tcard{border-left:5px solid var(--mu)}.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.st{border-radius:8px;padding:2px 9px;font-weight:700;font-size:13px}.st.ready{background:var(--ok);color:#04170d}.st.notready{background:var(--warn);color:#201800}.st.help{background:var(--bad);color:#fff}.st.none{background:var(--p2);color:var(--mu)}.st.waiting{background:var(--p2);color:var(--warn);border:1px solid var(--warn)}
+#ov{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:14px}
+#ov.on{display:flex}#ov .b{font-size:min(16vw,84px);font-weight:900;line-height:1.05;word-break:break-word}#ov .c{font-size:22px}
+#ov button{min-width:220px;min-height:64px;font-size:22px;border-radius:16px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--p1);border-top:2px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;display:none;box-shadow:0 -10px 30px #000a}
+#sheet.on{display:block}#shade{position:fixed;inset:0;background:#0007;z-index:39;display:none}#shade.on{display:block}
+label.tg{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 6px 6px 0;background:var(--p2)}label.tg input{width:auto;min-height:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));background:#000d;border:1px solid var(--line);padding:8px 14px;border-radius:10px;z-index:60;display:none}
+.qr svg{width:100%;max-width:260px;height:auto;background:#fff;border-radius:10px;padding:6px}
+.err{color:var(--bad)}
+@media (min-width:900px){#main{max-width:820px;margin:0 auto;width:100%}}
+</style></head>
+<body>
+<!--JOIN-->
+<div id="login" hidden>
+  <div class="mu sm-t">HeavenBound Community Church</div>
+  <h1>Production Hub</h1><div class="mu" style="margin-bottom:14px">Heaven Came Down, Immanuel Now</div>
+  <div id="joinCard" class="card" hidden></div>
+  <label class="mu sm-t">Your name</label><input id="lgName" placeholder="e.g. Ruth" autocomplete="off">
+  <label class="mu sm-t" style="display:block;margin-top:10px">Your role</label><select id="lgRole"></select>
+  <label class="mu sm-t" style="display:block;margin-top:10px">Show PIN</label><input id="lgPin" inputmode="numeric" placeholder="4-digit PIN" autocomplete="off">
+  <div id="lgErr" class="err" style="margin:8px 0"></div>
+  <button class="pri" id="lgGo" style="width:100%;margin-top:6px">Join the show</button>
+</div>
+
+<div id="app" hidden>
+  <header><span id="cdot" class="dot"></span><div class="t" id="hTitle">Hub</div><span class="chip" id="hRole"></span><span class="chip" id="hClock">0:00</span></header>
+  <div id="main">
+    <section class="tab" id="t-now"></section>
+    <section class="tab" id="t-chat">
+      <div id="chatList"></div>
+      <div class="card" id="composer"></div>
+    </section>
+    <section class="tab" id="t-script"></section>
+    <section class="tab" id="t-board"></section>
+    <section class="tab" id="t-time"></section>
+    <section class="tab" id="t-notes"></section>
+    <section class="tab" id="t-more"></section>
+  </div>
+  <nav id="nav"></nav>
+</div>
+<button id="followBtn" class="pri" hidden>Jump to live ▼</button>
+<div id="ov"></div><div id="shade"></div><div id="sheet"></div><div id="toast"></div>
+
+<script>/*QR*/</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TEAMS=['LIGHTS','SOUND','MUSIC','PROJ','STAGE'];
+const NAME={PM:'Production Manager',SM:'Stage Manager',LIGHTS:'Lights',SOUND:'Sound',MUSIC:'Music',PROJ:'Pro-P',STAGE:'Set / Stage',VIEW:'Viewer',FREE:'Unassigned'};
+const LET={LIGHTS:'L',SOUND:'S',MUSIC:'M',PROJ:'P',STAGE:'T'};
+const col=r=>'var(--'+(r||'FREE')+')';
+const ROLEOPT=['PM','SM',...TEAMS,'VIEW'];
+const LS=localStorage;
+let ID={};try{ID=JSON.parse(LS.hbccHub||'{}')}catch(e){}
+if(!ID.cid){ID.cid='h'+Math.random().toString(36).slice(2,9)}
+const saveID=()=>LS.hbccHub=JSON.stringify(ID);
+const isTeam=()=>TEAMS.includes(ID.role),isBoss=()=>ID.role==='PM'||ID.role==='SM';
+
+/* ---------- state ---------- */
+const H={pos:-1,fired:{},scene:null,messages:[],notes:[],plan:{},ready:{},show:{running:false},visits:[],peers:{},scenes:[],off:0};
+let ITEMS=[],TEAMCUES={LIGHTS:[],SOUND:[],MUSIC:[],PROJ:[],STAGE:[]},CUEBY={},SCRIPT=null;
+let es=null,gotSnap=false,tab=LS.hbccHubTab||'now',follow=true,ctx=null,seen=+(LS.hbccSeen||0);
+const now=()=>Date.now()+H.off;
+const sceneKeyAt=gi=>gi>=0&&gi<ITEMS.length?ITEMS[gi].s.part+'-'+ITEMS[gi].s.num:null;
+const sceneOf=k=>(SCRIPT?SCRIPT.scenes:[]).find(s=>s.part+'-'+s.num===k);
+const sName=k=>{const s=sceneOf(k);return s?`P${s.part} S${s.num} ${s.title}`:k||''};
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const tod=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||2200)}
+function post(m){
+  m.id=ID.cid;m.role=ID.role;m.name=ID.name;
+  return fetch('/msg?pin='+encodeURIComponent(ID.pin),{method:'POST',body:JSON.stringify(m),headers:{'Content-Type':'text/plain'}})
+    .then(r=>{if(!r.ok)throw 0}).catch(()=>toast('Not sent. Check the connection.',3000));
+}
+
+/* ---------- sound / vibration ---------- */
+let AC=null;
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(kind){
+  if(LS.hbccMute==='1')return;
+  try{vibrate(kind);if(!AC)return;const seq=kind==='alert'?[880,660,880]:kind==='standby'?[660,880]:[760];let t=AC.currentTime;
+    seq.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25);t+=.26})}catch(e){}
+}
+function vibrate(kind){try{navigator.vibrate&&navigator.vibrate(kind==='alert'?[250,100,250,100,250]:[200,80,200])}catch(e){}}
+
+/* ---------- script ---------- */
+function buildScript(sc){
+  SCRIPT=sc;ITEMS=[];TEAMS.forEach(t=>TEAMCUES[t]=[]);CUEBY={};
+  sc.scenes.forEach(s=>{ITEMS.push({k:'h',s,gi:ITEMS.length});s.items.forEach(it=>{it.gi=ITEMS.length;ITEMS.push({k:it.t,it,s,gi:it.gi});
+    if(it.t==='cue')it.cues.forEach((c,j)=>{c.uid='c'+it.gi+'_'+j;c.gi=it.gi;CUEBY[c.uid]=c;if(TEAMCUES[c.team])TEAMCUES[c.team].push(c)})})});
+  TEAMS.forEach(k=>TEAMCUES[k].forEach((c,n)=>{c.label=LET[k]+(n+1)}));
+}
+const nextCue=t=>TEAMCUES[t].find(c=>!H.fired[c.uid]);
+const cueChip=(c,done)=>`<span class="cue ${done?'done':''}" style="background:${col(c.team)}">${c.label}</span>`;
+
+/* ---------- connection ---------- */
+function connect(){
+  if(es)es.close();gotSnap=false;
+  es=new EventSource('/events?pin='+encodeURIComponent(ID.pin));
+  es.onopen=()=>setConn(true);
+  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onEvent(m)};
+  es.onerror=()=>{setConn(false);if(!gotSnap&&es.readyState===2){showLogin('PIN not accepted, or the server is not reachable.')}};
+}
+function setConn(on){$('#cdot').className='dot '+(on?'on':'off')}
+function onEvent(m){
+  switch(m.t){
+    case 'snapshot':{
+      gotSnap=true;H.off=m.now-Date.now();H.pos=m.pos;H.fired=m.fired||{};H.scene=m.scene;
+      const h=m.hub||{};H.messages=h.messages||[];H.notes=h.notes||[];H.plan=h.plan||{};H.ready=h.ready||{};H.show=h.show||{running:false};H.visits=h.visits||[];
+      H.peers={};Object.entries(h.peers||{}).forEach(([id,p])=>H.peers[id]={...p,ts:Date.now()-p.age});
+      if(!SCRIPT)loadScript().then(()=>{showApp();renderAll()});else{showApp();renderAll()}
+      if(!seen)markSeen();
+      break}
+    case 'pos':H.pos=m.pos;onPos();break;
+    case 'fire':if(m.on)H.fired[m.uid]=m.team;else delete H.fired[m.uid];renderSoft();break;
+    case 'scene':H.scene=m.scene;renderSoft();break;
+    case 'reset':H.fired={};H.pos=-1;H.scene=null;H.visits=[];H.ready={};H.show={running:false};renderAll();toast('Show was reset');break;
+    case 'hello':if(m.id!==ID.cid)H.peers[m.id]={role:m.role,name:m.name,dev:m.dev,ptr:m.ptr,ts:Date.now()};renderSoft();break;
+    case 'msg':{H.messages.push(m.msg);if(H.messages.length>600)H.messages.shift();incoming(m.msg);break}
+    case 'ack':{const x=H.messages.find(y=>y.id===m.mid);if(x)x.acks[m.cid]=m.ack;renderSoft();break}
+    case 'ready':H.ready[m.role]=m.v;renderSoft();break;
+    case 'readyall':H.ready=m.ready||{};renderSoft();break;
+    case 'note':{const i=H.notes.findIndex(n=>n.id===m.note.id);if(i<0)H.notes.push(m.note);else H.notes[i]=m.note;
+      if(i<0&&m.note.from.cid!==ID.cid&&(m.note.team===ID.role||ID.role==='PM'))toast('New note for '+(NAME[m.note.team]||'everyone'));renderSoft();break}
+    case 'notedel':H.notes=H.notes.filter(n=>n.id!==m.nid);renderSoft();break;
+    case 'timing':H.off=m.now-Date.now();H.show=m.show;H.visits=m.visits;H.plan=m.plan;renderSoft();break;
+    case 'msgsclear':H.messages=[];renderSoft();break;
+  }
+}
+function loadScript(){return fetch('/script?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(buildScript)}
+
+/* ---------- who should see / be alerted ---------- */
+const visible=m=>m.from.cid===ID.cid||ID.role==='PM'||m.to===ID.role||(m.to==='ALL'&&(m.kind!=='alert'||m.targets.includes(ID.role)));
+function addressed(m){
+  if(m.from.cid===ID.cid)return false;
+  if(!['call','standby','alert'].includes(m.kind))return false;
+  if(m.kind==='alert')return ID.role==='PM'||m.targets.includes(ID.role)||m.to===ID.role;
+  if(m.targets&&m.targets.length)return m.targets.includes(ID.role);
+  return m.to==='ALL'||m.to===ID.role;
+}
+const acked=m=>!!m.acks[ID.cid];
+const pending=()=>H.messages.filter(m=>addressed(m)&&!acked(m)&&now()-m.ts<10*60*1000);
+function incoming(m){
+  if(addressed(m)){beep(m.kind)}
+  else if(m.from.cid!==ID.cid&&visible(m)&&tab!=='chat'&&m.kind==='msg'){beep('msg')}
+  renderSoft();
+}
+const unread=()=>H.messages.filter(m=>visible(m)&&m.ts>seen&&m.from.cid!==ID.cid).length;
+function markSeen(){seen=Date.now()+H.off;LS.hbccSeen=seen}
+
+/* ---------- overlay ---------- */
+function renderOverlay(){
+  const ov=$('#ov'),p=pending();
+  if(!p.length){ov.className='';ov.innerHTML='';return}
+  const m=p[p.length-1],t=m.text.toUpperCase();
+  const bg=m.kind==='alert'?'#b3261e':m.kind==='standby'?'#8a6a00':t==='GO'?'#13783f':t==='HOLD'?'#b3261e':'#1e4f9c';
+  ov.style.background=bg;ov.className='on';
+  const from=(NAME[m.from.role]||'')+(m.from.name?' · '+m.from.name:'');
+  ov.innerHTML=`<div class="c">${E(from)}</div><div class="b">${E(m.kind==='standby'&&!/^stand/i.test(m.text)?'STAND BY':m.text)}</div>${m.cue?`<div class="c">${E(m.cue)}</div>`:''}
+  ${m.kind==='standby'?`<button class="ok" data-a="ready" data-m="${m.id}">READY</button><button data-a="notready" data-m="${m.id}" style="background:#fff3;border-color:#fff8">Not ready</button>`:`<button class="pri" data-a="got" data-m="${m.id}" style="background:#fff;color:#111;border-color:#fff">Got it</button>`}
+  ${p.length>1?`<div class="c">+${p.length-1} more waiting</div>`:''}`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,mid=b.dataset.m;
+  if(a==='got'||a==='ready'||a==='notready'){unlockAudio();const m=H.messages.find(x=>x.id===mid);if(m)m.acks[ID.cid]={role:ID.role,name:ID.name,v:a,ts:now()};post({t:'ack',mid,v:a});renderAll()}
+});
+
+/* ---------- rendering ---------- */
+let rq=0;const renderSoft=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderAll(true)})};
+function onPos(){
+  renderSoft();
+  if(tab==='script'&&follow)setTimeout(scrollLive,30);
+}
+function showApp(){$('#login').hidden=true;$('#app').hidden=false}
+function showLogin(err){
+  if(es){es.close();es=null}
+  $('#app').hidden=true;$('#login').hidden=false;$('#lgErr').textContent=err||'';
+}
+function renderAll(soft){
+  renderHeader();renderOverlay();
+  const f={now:rNow,chat:rChat,script:rScript,board:rBoard,time:rTime,notes:rNotes,more:rMore}[tab];
+  if(f&&!(soft&&ctxLock()))f();
+  renderNav();
+}
+const ctxLock=()=>$('#sheet').classList.contains('on')||(tab==='chat'&&document.activeElement&&document.activeElement.id==='cmText');
+function renderHeader(){
+  $('#hRole').textContent=NAME[ID.role]+(ID.name?' · '+ID.name:'');$('#hRole').style.borderColor=col(ID.role);
+  const k=sceneKeyAt(H.pos),s=sceneOf(k);
+  $('#hTitle').textContent=s?`P${s.part} S${s.num} · ${s.title}`:'Waiting for the stage manager';
+  $('#hClock').textContent=fmt(elapsed());
+}
+function renderNav(){
+  const T=[['now','▶','Now'],['chat','💬','Chat'],['script','📜','Script'],['board','👥','Board'],['time','⏱','Time'],['notes','📝','Notes'],['more','⋯','More']];
+  const u=unread(),nOpen=H.notes.filter(n=>n.status==='open'&&(n.team===ID.role||ID.role==='PM')).length;
+  $('#nav').innerHTML=T.map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><b>${i}</b>${l}${k==='chat'&&u&&tab!=='chat'?`<span class="bg">${u}</span>`:''}${k==='notes'&&nOpen?`<span class="bg" style="background:var(--warn);color:#201800">${nOpen}</span>`:''}</button>`).join('');
+}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)};
+function setTab(t){
+  unlockAudio();tab=t;LS.hbccHubTab=t;$$('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));
+  $('#followBtn').hidden=true;
+  if(t==='chat')markSeen();
+  renderAll();
+  if(t==='script'){follow=true;setTimeout(scrollLive,60)}
+  if(t==='chat')setTimeout(()=>{const m=$('#main');m.scrollTop=m.scrollHeight},30);
+}
+function openSheet(html){$('#sheet').innerHTML=html;$('#sheet').classList.add('on');$('#shade').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on');renderAll()}
+$('#shade').onclick=closeSheet;
+
+/* ----- NOW ----- */
+function elapsed(){let t=0;H.visits.forEach(v=>t+=((v.e||now())-v.s));return t/1000}
+function actual(k){let t=0;H.visits.forEach(v=>{if(v.k===k)t+=((v.e||now())-v.s)});return t/1000}
+function nextWho(){return TEAMS.filter(t=>nextCue(t))}
+function rNow(){
+  const el=$('#t-now'),it=H.pos>=0?ITEMS[H.pos]:null,k=sceneKeyAt(H.pos),pl=k&&H.plan[k],ac=k?actual(k):0;
+  let cur='<span class="mu">The stage manager has not started yet.</span>';
+  if(it){ if(it.k==='h')cur=`<b>${E(it.s.title)}</b>`;
+    else if(it.k==='say')cur=`<span class="mu sm-t">${E(it.it.who)}</span><br>${E(it.it.text)}`;
+    else if(it.k==='dir'||it.k==='seg')cur=`<i class="mu">${E(it.it.text)}</i>`;
+    else cur=it.it.cues.map(c=>`${cueChip(c,H.fired[c.uid])} ${E(c.text)}`).join('<br>')}
+  let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
+   <div style="text-align:right"><div class="big" style="font-size:24px">${fmt(ac)}</div><div class="mu sm-t">${pl?'planned '+fmt(pl):'no plan set'}</div></div></div>
+   <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${cur}</div>
+   ${H.scene&&H.scene!==k?`<div class="chip" style="margin-top:8px;border-color:var(--PM)">PM highlight: ${E(sName(H.scene))}</div>`:''}</div>`;
+  // your team's next cues
+  const mine=isTeam()?[ID.role]:[];
+  const list=isTeam()?mine:nextWho();
+  h+=`<h3>${isTeam()?'Your next cue':'Next cue by team'}</h3>`+list.map(t=>{const c=nextCue(t);return `<div class="card tcard" style="border-left-color:${col(t)};padding:8px 12px"><div class="row"><b>${NAME[t]}</b><span class="grow"></span>${c?`<span class="mu sm-t">${E(sName(sceneKeyAt(c.gi)).slice(0,28))}</span>`:''}</div>${c?`<div>${cueChip(c)} ${E(c.text)}</div>`:'<span class="mu">No cues left</span>'}</div>`}).join('');
+  if(isTeam()){
+    const r=H.ready[ID.role]||{s:'none'};
+    h+=`<h3>Tell the stage manager</h3><div class="row">
+      <button class="ok" data-st="ready">Ready</button><button data-st="notready" style="border-color:var(--warn)">Not ready</button><button class="bad" data-st="help">Need help</button></div>
+      <div class="mu sm-t" style="margin-top:6px">Your status: <span class="st ${r.s}">${statusText(r.s)}</span> ${E(r.note||'')}</div>`;
+  }
+  if(isBoss()){
+    h+=`<h3>Calls</h3>${standbyBoard()}<div class="row" style="margin-top:8px"><button class="pri grow" id="bSb">Stand by…</button><button class="ok grow" id="bGo">GO</button></div>
+    <div class="q" style="margin-top:8px">${['HOLD','5 MINUTES','PLACES','CLEAR STAGE','THANK YOU'].map(x=>`<button data-call="${x}">${x[0]+x.slice(1).toLowerCase()}</button>`).join('')}</div>`;
+  }
+  h+=`<h3>Crew online</h3>${crewChips()}`;
+  el.innerHTML=h;
+}
+function statusText(s){return {ready:'Ready',notready:'Not ready',help:'Needs help',none:'No status',waiting:'Waiting…'}[s]||s}
+function online(){const t=Date.now(),a=[];if(ID.role)a.push({id:ID.cid,role:ID.role,name:ID.name,dev:'hub',ts:t});Object.entries(H.peers).forEach(([id,p])=>{if(t-p.ts<11000&&id!==ID.cid)a.push({id,...p})});return a}
+function crewChips(){
+  const o=online();
+  return `<div class="row">`+[...ROLEOPT].map(r=>{const n=o.filter(x=>x.role===r).length;return `<span class="chip" style="opacity:${n?1:.45};border-color:${n?col(r):'var(--line)'}"><span class="dot ${n?'on':''}"></span>${NAME[r]} ${n||''}</span>`}).join('')+`</div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.st){unlockAudio();const note=b.dataset.st==='ready'?'':(prompt('Add a short note (optional)')||'');post({t:'status',role:ID.role,s:b.dataset.st,note});}
+  else if(b.dataset.call){sendCall(b.dataset.call)}
+  else if(b.id==='bSb')standbySheet();
+  else if(b.id==='bGo')goSheet();
+});
+function sendCall(text,targets,cue,to){
+  unlockAudio();post({t:'send',kind:'call',to:to||'ALL',text,targets:targets||[],cue:cue||''});toast(text+' sent');
+}
+
+/* ----- stand by -> ready -> GO ----- */
+function sbState(team){
+  let goTs=0,sb=null;
+  H.messages.forEach(m=>{if(m.kind==='call'&&m.text==='GO'&&(!m.targets.length||m.targets.includes(team)))goTs=Math.max(goTs,m.ts)});
+  H.messages.forEach(m=>{if(m.kind==='standby'&&m.to===team&&m.ts>goTs&&(!sb||m.ts>sb.ts))sb=m});
+  if(!sb)return null;
+  const a=Object.values(sb.acks).sort((x,y)=>y.ts-x.ts)[0];
+  return {m:sb,s:a?(a.v==='ready'?'ready':a.v==='notready'?'notready':'waiting'):'waiting',who:a&&a.name};
+}
+function standbyBoard(){
+  const rows=TEAMS.map(t=>({t,s:sbState(t)})).filter(x=>x.s);
+  if(!rows.length)return '<div class="mu sm-t">No stand-bys out. Tap “Stand by…” before a cue.</div>';
+  return `<div class="row">`+rows.map(({t,s})=>`<span class="chip" style="border-color:${col(t)}">${NAME[t]} <span class="st ${s.s}">${s.s==='ready'?'READY':s.s==='notready'?'NOT READY':'waiting'}</span></span>`).join('')+`</div>`;
+}
+function standbySheet(){
+  const near=t=>{const c=nextCue(t);return c&&H.pos>=0&&c.gi>=H.pos&&c.gi<=H.pos+10};
+  openSheet(`<h2>Stand by</h2><div class="mu sm-t" style="margin-bottom:8px">Each team gets its own next cue and must tap READY.</div>
+   ${TEAMS.map(t=>{const c=nextCue(t);return `<label class="tg" style="${c?'':'opacity:.4'}"><input type="checkbox" value="${t}" ${near(t)?'checked':''} ${c?'':'disabled'}><span><b style="color:${col(t)}">${NAME[t]}</b> ${c?`<span class="mu sm-t">${c.label} ${E(c.text.slice(0,40))}</span>`:'<span class="mu sm-t">no cues left</span>'}</span></label>`}).join('')}
+   <div class="row" style="margin-top:8px"><button class="pri grow" id="sbSend">Send stand by</button><button id="sbX">Cancel</button></div>`);
+  $('#sbX').onclick=closeSheet;
+  $('#sbSend').onclick=()=>{
+    unlockAudio();const sel=$$('#sheet input:checked').map(i=>i.value);if(!sel.length){toast('Pick at least one team');return}
+    sel.forEach(t=>{const c=nextCue(t);post({t:'send',kind:'standby',to:t,text:'STAND BY '+c.label,cue:c.text.slice(0,100),targets:[t]})});
+    closeSheet();toast('Stand by sent to '+sel.map(t=>NAME[t]).join(', '));
+  };
+}
+function goSheet(){
+  const sel=TEAMS.filter(t=>sbState(t));
+  const notReady=sel.filter(t=>sbState(t).s!=='ready');
+  openSheet(`<h2>GO</h2>
+   ${sel.length?`<div class="mb">${standbyBoard()}</div>`:'<div class="mu">No stand-bys are out. GO goes to everyone.</div>'}
+   ${notReady.length?`<div class="err" style="margin:8px 0">${notReady.map(t=>NAME[t]).join(', ')} not ready yet.</div>`:''}
+   <div class="row" style="margin-top:10px"><button class="ok grow" id="goNow" style="min-height:64px;font-size:22px">GO${notReady.length?' anyway':''}</button><button id="goX">Cancel</button></div>`);
+  $('#goX').onclick=closeSheet;
+  $('#goNow').onclick=()=>{sendCall('GO',sel,sel.length?sel.map(t=>LET[t]+' cues').join(' '):'');closeSheet()};
+}
+
+/* ----- CHAT ----- */
+function rChat(){
+  const L=$('#chatList');
+  const items=H.messages.filter(visible);
+  L.innerHTML=items.length?items.map(msgHtml).join(''):'<div class="mu" style="padding:20px 0;text-align:center">No messages yet.</div>';
+  composer();
+}
+function msgHtml(m){
+  const me=m.from.cid===ID.cid;
+  const from=(NAME[m.from.role]||m.from.role)+(m.from.name?' · '+m.from.name:'');
+  const tgt=m.to==='ALL'?(m.targets.length?m.targets.map(t=>NAME[t]).join(', '):'Everyone'):NAME[m.to];
+  const acks=Object.values(m.acks);
+  const ackTxt=acks.length?`<div class="ack ${acks.some(a=>a.v==='notready')?'n':''}">${acks.map(a=>(a.v==='ready'?'✔ Ready':a.v==='notready'?'✖ Not ready':'✔ Got it')+' – '+E(NAME[a.role]||a.role)+(a.name?' '+E(a.name):'')).join('<br>')}</div>`:'';
+  const need=addressed(m)&&!acked(m);
+  return `<div class="msg ${m.kind} ${me?'me':''}" style="${m.kind==='msg'?'border-color:'+col(m.from.role):''}"><div class="h">${E(from)} → ${E(tgt)} · ${tod(m.ts)}${m.scene?' · S'+E(m.scene):''}</div>
+   <div class="tx ${m.kind!=='msg'?'big':''}">${E(m.text)}${m.cue&&m.kind!=='msg'?` <span class="mu sm-t" style="font-weight:400">${E(m.cue)}</span>`:''}</div>${ackTxt}
+   ${need?(m.kind==='standby'?`<button class="ok sm" data-a="ready" data-m="${m.id}">Ready</button> <button class="sm" data-a="notready" data-m="${m.id}">Not ready</button>`:`<button class="sm" data-a="got" data-m="${m.id}">Got it</button>`):''}</div>`;
+}
+function composer(){
+  const c=$('#composer');if(c.dataset.role===ID.role)return;c.dataset.role=ID.role;
+  const to=['ALL','PM','SM',...TEAMS].filter(r=>r!==ID.role);
+  const quick=isBoss()?['HOLD','5 MINUTES','PLACES','CLEAR STAGE','THANK YOU']:['Need help','Problem, see me','Delayed','Can’t see the cue','Ready'];
+  c.innerHTML=`${isBoss()?`<div class="q"><button class="pri" id="cmSb">Stand by…</button><button class="ok" id="cmGo">GO</button>${quick.map(x=>`<button data-call="${x}">${x[0]+x.slice(1).toLowerCase()}</button>`).join('')}</div>`:`<div class="q">${quick.map(x=>`<button data-alert="${x}">${E(x)}</button>`).join('')}</div>`}
+   <select id="cmTo" style="margin-bottom:8px">${to.map(r=>`<option value="${r}">${r==='ALL'?'To everyone':'To '+NAME[r]}</option>`).join('')}</select><div class="row" style="flex-wrap:nowrap"><input id="cmText" class="grow" placeholder="Message…" maxlength="280" autocomplete="off"><button class="pri" id="cmSend">Send</button></div>`;
+  $('#cmSend').onclick=sendChat;$('#cmText').onkeydown=e=>{if(e.key==='Enter')sendChat()};
+  if(isBoss()){$('#cmSb').onclick=standbySheet;$('#cmGo').onclick=goSheet}
+}
+function sendChat(){
+  const t=$('#cmText'),v=t.value.trim();if(!v)return;unlockAudio();
+  post({t:'send',kind:'msg',to:$('#cmTo').value,text:v});t.value='';
+  setTimeout(()=>{const m=$('#main');m.scrollTop=m.scrollHeight},120);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-alert]');if(!b)return;unlockAudio();
+  const x=b.dataset.alert;
+  if(x==='Ready'){post({t:'status',role:ID.role,s:'ready',note:''});post({t:'send',kind:'reply',to:'ALL',targets:['SM'],text:NAME[ID.role]+' is ready'});toast('Sent')}
+  else{post({t:'send',kind:'alert',to:'ALL',targets:['SM','PM'],text:NAME[ID.role]+': '+x});toast('Alert sent')}
+});
+
+/* ----- SCRIPT ----- */
+function rScript(){
+  if(!SCRIPT){$('#t-script').innerHTML='<div class="mu">Loading script…</div>';return}
+  const k=sceneKeyAt(H.pos),nb={};H.notes.forEach(n=>{if(n.status==='open')nb[n.gi]=(nb[n.gi]||0)+1});
+  let h='';
+  ITEMS.forEach(it=>{
+    if(it.k==='h'){const key=it.s.part+'-'+it.s.num;
+      h+=`<div class="sc ${H.scene===key?'hl':''} ${k===key?'cur':''}" id="g${it.gi}" data-gi="${it.gi}" data-sc="${key}">Part ${it.s.part} · Scene ${it.s.num}: ${E(it.s.title)}${H.plan[key]?` <span class="mu sm-t" style="font-weight:400">· plan ${fmt(H.plan[key])}</span>`:''}</div>`;return}
+    const cls=['ln',it.k==='dir'?'dir':'',it.gi===H.pos?'cur':it.gi<H.pos?'past':''].join(' ');
+    const badge=nb[it.gi]?`<span class="nb">${nb[it.gi]}</span>`:'';
+    if(it.k==='say')h+=`<div class="${cls}" id="g${it.gi}" data-gi="${it.gi}"><span class="w">${E(it.it.who)}</span>${badge}<br>${E(it.it.text)}</div>`;
+    else if(it.k==='dir')h+=`<div class="${cls}" id="g${it.gi}" data-gi="${it.gi}">${E(it.it.text)}${badge}</div>`;
+    else if(it.k==='seg')h+=`<div class="${cls}" id="g${it.gi}" data-gi="${it.gi}" style="font-weight:700;color:var(--acc)">${E(it.it.text)}${badge}</div>`;
+    else h+=`<div class="${cls}" id="g${it.gi}" data-gi="${it.gi}">${it.it.cues.map(c=>`${cueChip(c,H.fired[c.uid])} <span class="sm-t">${E(c.text)}</span>`).join('<br>')}${badge}</div>`;
+  });
+  const m=$('#main'),y=m.scrollTop;
+  $('#t-script').innerHTML=h;m.scrollTop=y;
+}
+function scrollLive(){const e=$('#g'+H.pos);if(e)e.scrollIntoView({block:'center',behavior:'smooth'})}
+$('#main').addEventListener('touchmove',()=>{if(tab==='script'&&follow&&H.pos>=0){follow=false;$('#followBtn').hidden=false}},{passive:true});
+$('#main').addEventListener('wheel',()=>{if(tab==='script'&&follow&&H.pos>=0){follow=false;$('#followBtn').hidden=false}},{passive:true});
+$('#followBtn').onclick=()=>{follow=true;$('#followBtn').hidden=true;scrollLive()};
+$('#t-script').addEventListener('click',e=>{
+  const el=e.target.closest('[data-gi]');if(!el)return;const gi=+el.dataset.gi,it=ITEMS[gi],key=it.s.part+'-'+it.s.num;
+  if(el.dataset.sc&&ID.role==='PM'){post({t:'scene',scene:H.scene===key?null:key});return}
+  const snip=it.k==='h'?it.s.title:it.k==='cue'?it.it.cues.map(c=>c.label+' '+c.text).join(' / ').slice(0,80):(it.it.text||'').slice(0,80);
+  noteSheet({gi,scene:key,snippet:snip,head:it.k==='h'?`Scene ${key}`:`${sName(key)}`},ID.role==='SM'&&gi>=0);
+});
+function noteSheet(n,canPlay){
+  openSheet(`<h2>Add a note</h2><div class="mu sm-t" style="margin-bottom:8px">${E(n.head)}<br>“${E(n.snippet)}”</div>
+   <select id="nTeam" style="margin-bottom:8px">${['ALL',...TEAMS,'SM','PM'].map(t=>`<option value="${t}" ${(isTeam()&&t===ID.role)?'selected':''}>For: ${t==='ALL'?'everyone':NAME[t]}</option>`).join('')}</select>
+   <textarea id="nText" placeholder="What needs to change?"></textarea>
+   <div class="row" style="margin-top:8px"><button class="pri grow" id="nSave">Save note</button>${canPlay?'<button id="nPlay">Set playhead here</button>':''}<button id="nX">Cancel</button></div>`);
+  $('#nX').onclick=closeSheet;
+  $('#nSave').onclick=()=>{const t=$('#nText').value.trim();if(!t){toast('Type the note first');return}post({t:'note',n:{gi:n.gi,scene:n.scene,snippet:n.snippet,team:$('#nTeam').value,text:t}});closeSheet();toast('Note saved')};
+  if(canPlay)$('#nPlay').onclick=()=>{post({t:'pos',pos:n.gi});closeSheet()};
+}
+
+/* ----- BOARD ----- */
+function rBoard(){
+  const o=online();
+  let h=`<h3>Teams</h3>`+TEAMS.map(t=>{
+    const people=o.filter(x=>x.role===t),r=H.ready[t]||{s:'none'},sb=sbState(t),c=nextCue(t);
+    return `<div class="card tcard" style="border-left-color:${col(t)}"><div class="row"><b class="grow" style="font-size:17px">${NAME[t]}</b><span class="st ${r.s}">${statusText(r.s)}</span></div>
+     <div class="sm-t mu">${people.length?people.map(p=>E(p.name||'unnamed')).join(', '):'<span class="err">Nobody online</span>'}</div>
+     ${r.note?`<div class="sm-t">“${E(r.note)}”${r.by?' – '+E(r.by):''}</div>`:''}
+     ${sb?`<div class="sm-t" style="margin-top:4px">Stand by: <span class="st ${sb.s}">${sb.s==='ready'?'READY':sb.s==='notready'?'NOT READY':'waiting'}</span> ${E(sb.m.text)}</div>`:''}
+     <div class="sm-t" style="margin-top:4px">${c?`Next: ${cueChip(c)} ${E(c.text.slice(0,50))}`:'<span class="mu">No cues left</span>'}</div>
+     ${ID.role==='PM'||ID.role==='SM'?`<div class="row" style="margin-top:6px"><button class="sm" data-pm="${t}">Message ${NAME[t]}</button><button class="sm" data-clr="${t}">Clear status</button></div>`:''}</div>`}).join('');
+  h+=`<h3>Others online</h3><div class="card">${o.filter(x=>!TEAMS.includes(x.role)).map(p=>`<div><span class="dot on"></span> <b style="color:${col(p.role)}">${NAME[p.role]||p.role}</b> ${E(p.name||'')} <span class="mu sm-t">${p.dev==='hub'?'phone/hub':'audio laptop'}</span></div>`).join('')||'<span class="mu">Nobody</span>'}</div>`;
+  $('#t-board').innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pm){setTab('chat');setTimeout(()=>{$('#cmTo').value=b.dataset.pm;$('#cmText').focus()},60)}
+  if(b.dataset.clr)post({t:'status',role:b.dataset.clr,s:'none',note:''});
+});
+
+/* ----- TIME ----- */
+function rTime(){
+  const el=$('#t-time'),run=H.show.running,ended=H.show.endedAt;
+  const k=sceneKeyAt(H.pos);
+  let tp=0,ta=0,plannedSoFar=0,seenCur=false;
+  (SCRIPT?SCRIPT.scenes:[]).forEach(s=>{const key=s.part+'-'+s.num,p=H.plan[key]||0;tp+=p;ta+=actual(key);if(!seenCur)plannedSoFar+=p;if(key===k)seenCur=true});
+  const el_=elapsed(),proj=tp?Math.max(0,tp-plannedSoFar)+el_:0;
+  let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Running time</div><div class="big">${fmt(el_)}</div></div>
+   <div class="grow" style="text-align:right"><div class="mu sm-t">Planned total</div><div class="big" style="font-size:22px">${tp?fmt(tp):'—'}</div>${tp&&run?`<div class="mu sm-t">forecast finish ${fmt(proj)}</div>`:''}</div></div>
+   <div class="mu sm-t" style="margin-top:4px">${H.show.startedAt?'Started '+tod(H.show.startedAt):'Not started'}${ended?' · ended '+tod(ended):''}${run?' · <b style="color:var(--ok)">timing now</b>':''}</div>
+   ${isBoss()?`<div class="row" style="margin-top:8px">${run?'<button data-show="pause">Pause</button><button class="bad" data-show="end">End show</button>':'<button class="ok" data-show="start">'+(H.show.startedAt&&!ended?'Resume':'Start timing')+'</button>'}<button data-show="cleartiming">Clear</button><button id="usePlan" title="Use this run as the plan">Save as plan</button></div>`:''}</div>
+   <table><tr><th>Scene</th><th class="n" style="text-align:right">Plan</th><th class="n" style="text-align:right">Actual</th><th class="n" style="text-align:right">±</th></tr>`;
+  (SCRIPT?SCRIPT.scenes:[]).forEach(s=>{const key=s.part+'-'+s.num,p=H.plan[key],a=actual(key),d=p&&a?a-p:null;
+    h+=`<tr class="${key===k?'cur':''}"><td>P${s.part} S${s.num}<br><span class="mu sm-t">${E(s.title)}</span></td><td class="n" ${isBoss()?`data-plan="${key}" style="cursor:pointer;text-decoration:underline dotted"`:''}>${p?fmt(p):'–'}</td><td class="n">${a?fmt(a):'–'}</td><td class="n ${d>5?'over':d<-5?'under':''}">${d==null?'':(d>0?'+':'−')+fmt(Math.abs(d))}</td></tr>`});
+  el.innerHTML=h+'</table>'+(isBoss()?'<div class="mu sm-t" style="margin-top:6px">Tap a Plan time to set it (minutes:seconds). Timing follows the stage manager’s playhead while it is running.</div>':'');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-show]');if(b){post({t:'show',op:b.dataset.show});return}
+  const p=e.target.closest('[data-plan]');
+  if(p){const k=p.dataset.plan,cur=H.plan[k]?fmt(H.plan[k]):'';const v=prompt('Planned time for scene '+k+' (m:ss, blank to clear)',cur);if(v==null)return;
+    if(!v.trim()){post({t:'plan',k,sec:null});return}const m=v.trim().split(':').map(Number);const sec=m.length===2?m[0]*60+m[1]:m[0]*60;if(!Number.isFinite(sec)){toast('Use m:ss, like 4:30');return}post({t:'plan',k,sec})}
+  if(e.target.id==='usePlan'){if(!confirm('Replace planned times with the times from this run?'))return;(SCRIPT.scenes).forEach(s=>{const k=s.part+'-'+s.num,a=Math.round(actual(k));if(a>=5)post({t:'plan',k,sec:a})})}
+});
+setInterval(()=>{if(!$('#app').hidden){$('#hClock').textContent=fmt(elapsed());if(tab==='time'&&H.show.running&&!ctxLock())rTime();if(tab==='now'&&H.show.running&&!ctxLock())rNow();}},1000);
+
+/* ----- NOTES ----- */
+let nFilter=LS.hbccNF||'mine';
+function rNotes(){
+  const f=nFilter,list=H.notes.filter(n=>f==='all'?true:f==='mine'?(n.team===ID.role||n.team==='ALL'):n.team===f).sort((a,b)=>(a.status==='done')-(b.status==='done')||a.gi-b.gi);
+  let h=`<div class="q">${[['mine','Mine'],['all','All'],...TEAMS.map(t=>[t,NAME[t]]),['SM','SM'],['PM','PM']].map(([k,l])=>`<button class="sm ${nFilter===k?'pri':''}" data-nf="${k}">${l}</button>`).join('')}</div>
+   <div class="row" style="margin-bottom:8px"><button class="pri" id="nAdd">+ General note</button><span class="mu sm-t">Tip: tap any line in Script to attach a note to it.</span></div>`;
+  h+=list.length?list.map(n=>`<div class="card" style="${n.status==='done'?'opacity:.55':''}"><div class="row"><span class="chip" style="border-color:${col(n.team)}">${n.team==='ALL'?'Everyone':NAME[n.team]}</span><span class="mu sm-t">${n.scene?'S'+E(n.scene)+' · ':''}${E(n.from.name||NAME[n.from.role])} · ${tod(n.ts)}</span></div>
+   ${n.snippet?`<div class="mu sm-t" style="margin-top:4px">“${E(n.snippet)}”</div>`:''}<div style="margin:4px 0;${n.status==='done'?'text-decoration:line-through':''}">${E(n.text)}</div>
+   <div class="row"><button class="sm ${n.status==='open'?'ok':''}" data-nd="${n.id}" data-s="${n.status==='open'?'done':'open'}">${n.status==='open'?'Mark done':'Reopen'}</button>
+   <select class="sm" data-nt="${n.id}" style="width:auto;min-height:34px;padding:2px 8px">${['ALL',...TEAMS,'SM','PM'].map(t=>`<option value="${t}" ${n.team===t?'selected':''}>${t==='ALL'?'Everyone':NAME[t]}</option>`).join('')}</select>
+   ${n.gi>=0?`<button class="sm" data-ng="${n.gi}">Show in script</button>`:''}${ID.role==='PM'?`<button class="sm" data-nx="${n.id}">Delete</button>`:''}</div></div>`).join(''):'<div class="mu" style="text-align:center;padding:20px">Nothing here.</div>';
+  $('#t-notes').innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nf){nFilter=b.dataset.nf;LS.hbccNF=nFilter;rNotes()}
+  else if(b.id==='nAdd'){const k=sceneKeyAt(H.pos)||'1-1';noteSheet({gi:-1,scene:k,snippet:'',head:'General note'})}
+  else if(b.dataset.nd)post({t:'note',n:{id:b.dataset.nd,status:b.dataset.s}});
+  else if(b.dataset.nx){if(confirm('Delete this note?'))post({t:'notedel',nid:b.dataset.nx})}
+  else if(b.dataset.ng){follow=false;setTab('script');setTimeout(()=>{const e2=$('#g'+b.dataset.ng);if(e2){e2.scrollIntoView({block:'center'});e2.style.outline='2px solid var(--warn)'}},120)}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-nt]');if(s)post({t:'note',n:{id:s.dataset.nt,team:s.value}})});
+
+/* ----- MORE ----- */
+let INFO=null;
+function rMore(){
+  const el=$('#t-more');
+  el.innerHTML=`<div class="card"><h2>You</h2><label class="mu sm-t">Name</label><input id="mName" value="${E(ID.name||'')}"><label class="mu sm-t" style="display:block;margin-top:8px">Role</label>
+   <select id="mRole">${ROLEOPT.map(r=>`<option value="${r}" ${r===ID.role?'selected':''}>${NAME[r]}</option>`).join('')}</select>
+   <label class="tg" style="margin-top:10px"><input type="checkbox" id="mMute" ${LS.hbccMute==='1'?'checked':''}> Mute alert sounds (vibration stays)</label>
+   <div class="row"><button class="pri" id="mSave">Save</button><button id="mTest">Test alert</button></div></div>
+   <div class="card"><h2>Invite the crew</h2><div id="qrBox" class="mu">Loading…</div></div>
+   <div class="card"><h2>Show tools</h2><div class="row">
+     <a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Show report</button></a>
+     <a href="/export?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Download data</button></a>
+     <a href="/?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Cue player</button></a></div>
+     ${isBoss()?`<div class="row" style="margin-top:10px"><button class="bad" id="mReset">Reset show</button><button id="mClr">Clear chat</button></div><div class="mu sm-t" style="margin-top:6px">Reset clears cue progress, playhead, timing and readiness. Notes and plan are kept; a backup file is saved on the server.</div>`:''}</div>
+   <div class="card"><button id="mOut">Leave / change PIN</button></div>`;
+  if(!INFO)fetch('/info?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(i=>{INFO=i;qrInto($('#qrBox'),i)}).catch(()=>{});else qrInto($('#qrBox'),INFO);
+  $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';toast('Saved');renderAll()};
+  $('#mTest').onclick=()=>{unlockAudio();beep('alert');toast('That was the alert sound')};
+  $('#mOut').onclick=()=>{ID.pin='';saveID();showLogin('')};
+  if(isBoss()){$('#mReset').onclick=()=>{if(confirm('Reset the show for EVERYONE (cue progress, playhead, timing)?'))post({t:'reset'})};$('#mClr').onclick=()=>{if(confirm('Clear all chat messages?'))post({t:'clearmsgs'})}}
+}
+function qrInto(box,info){
+  const host=location.hostname==='localhost'||location.hostname==='127.0.0.1'?(info.ips[0]||location.hostname):location.hostname;
+  const url=`http://${host}:${info.port}/hub?pin=${info.pin}`;
+  try{const q=qrcode(0,'M');q.addData(url);q.make();
+    box.innerHTML=`<div class="qr">${q.createSvgTag({scalable:true,cellSize:4,margin:2})}</div><div style="margin-top:6px"><b>PIN ${E(info.pin)}</b></div><div class="sm-t mu" style="word-break:break-all">${E(url)}</div><div class="sm-t mu">Phones must be on the same Wi-Fi as the show laptop.</div>${info.ips.length>1?`<div class="sm-t mu">Other addresses: ${info.ips.map(E).join(', ')}</div>`:''}`}
+  catch(e){box.textContent=url}
+}
+
+/* ---------- login ---------- */
+function initLogin(){
+  $('#lgRole').innerHTML=ROLEOPT.map(r=>`<option value="${r}">${NAME[r]}</option>`).join('');
+  const qp=new URLSearchParams(location.search);
+  if(qp.get('pin')){ID.pin=qp.get('pin');saveID();history.replaceState(null,'',location.pathname)}
+  $('#lgName').value=ID.name||'';$('#lgRole').value=ID.role||'LIGHTS';$('#lgPin').value=ID.pin||'';
+  if(window.__JOIN){
+    const J=window.__JOIN;if(!ID.pin){ID.pin=J.pin;$('#lgPin').value=J.pin}
+    $('#joinCard').hidden=false;
+    const ips=J.ips.length?J.ips:['localhost'];
+    const url=`http://${ips[0]}:${J.port}/hub?pin=${J.pin}`;let svg='';
+    try{const q=qrcode(0,'M');q.addData(url);q.make();svg=q.createSvgTag({scalable:true,cellSize:4,margin:2})}catch(e){}
+    $('#joinCard').innerHTML=`<h2>Crew: scan to join</h2><div class="row" style="align-items:flex-start"><div class="qr" style="width:240px">${svg}</div><div class="grow"><div class="mu sm-t">Show PIN</div><div class="big">${J.pin}</div><div class="sm-t mu" style="word-break:break-all;margin-top:6px">${E(url)}</div><div class="sm-t mu">Same Wi-Fi as this laptop.</div>${ips.length>1?`<div class="sm-t mu">If that does not load, try: ${ips.slice(1).map(i=>E('http://'+i+':'+J.port+'/hub')).join(' or ')}</div>`:''}</div></div>`;
+  }
+  $('#lgGo').onclick=()=>{
+    ID.name=$('#lgName').value.trim();ID.role=$('#lgRole').value;ID.pin=$('#lgPin').value.trim();
+    if(!ID.pin){$('#lgErr').textContent='Enter the PIN shown on the show laptop.';return}
+    saveID();unlockAudio();$('#lgErr').textContent='Connecting…';boot()
+  };
+  $('#login').hidden=false;
+  if(ID.pin&&ID.role&&!window.__JOIN)boot();
+}
+function boot(){
+  setTab(tab);connect();
+}
+setInterval(()=>{if(es&&es.readyState===1&&ID.pin){post({t:'hello',dev:'hub',ptr:''})}},3500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ID.pin&&(!es||es.readyState===2)&&!$('#app').hidden)connect()});
+initLogin();
+</script></body></html>
