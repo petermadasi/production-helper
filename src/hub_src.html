@@ -544,7 +544,7 @@ async function abConnect(){
   if(!r.ok){showLogin('The hub is not set up yet (token service error '+r.status+').');return}
   try{
     if(!SCRIPT)await loadScript();
-    const rt=new Ably.Realtime({authUrl:'/api/token',authParams:{pin:ID.pin,cid:ID.cid,role:ID.role||''}});AB.rt=rt;
+    const rt=AblyDevice.createClient({authUrl:'/api/token',authParams:{pin:ID.pin,cid:ID.cid,role:ID.role||''}});AB.rt=rt;   // @ably/pubsub-device 3.x (required by MAU-priced accounts)
     rt.connection.on('connected',()=>setConn(true));
     rt.connection.on(['disconnected','suspended'],()=>setConn(false));
     rt.connection.on('failed',()=>{setConn(false);showLogin('Connection to the hub failed.')});

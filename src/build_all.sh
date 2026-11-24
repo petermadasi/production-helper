@@ -4,7 +4,7 @@ cd /home/claude/work
 python3 - <<'P'
 s=open('hub_src.html').read();q=open('qrcode.js').read().replace('</script','<\\/script')
 open('hub.html','w').write(s.replace('/*QR*/',q).replace('<!--ABLYLIBS-->',''))
-ably=open('ably.min.js').read().replace('</script','<\\/script');core=open('core.js').read().replace('</script','<\\/script')
+ably=open('ably-device.min.js').read().replace('</script','<\\/script');core=open('core.js').read().replace('</script','<\\/script')
 libs="<script>window.HUB_MODE='ably'</script>\n<script>"+ably+"</script>\n<script>"+core+"</script>"
 open('web/public/index.html','w').write(s.replace('/*QR*/',q).replace('<!--ABLYLIBS-->',libs))
 t=open('template.html').read();c=open('cues.json').read();sc=open('script_linked.json').read()

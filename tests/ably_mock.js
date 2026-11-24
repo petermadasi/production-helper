@@ -27,5 +27,5 @@
     async time(){return Date.now()}
     close(){this.connection.state='closed'}
   }
-  window.Ably={Realtime};
+  window.AblyDevice={createClient:o=>new Realtime(o)};
 })();
