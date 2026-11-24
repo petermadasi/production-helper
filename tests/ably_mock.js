@@ -9,7 +9,9 @@
     subscribe(f){this.subs.push(f)}
     async attach(){this.attachIdx=this.store().length}
     async history(o){
+      if(o&&o.untilAttach&&o.direction==='forwards')throw new Error('Cannot use direction=forwards with untilAttach');
       let items=this.store();if(o&&o.untilAttach)items=items.slice(0,this.attachIdx);
+      if(!o||o.direction!=='forwards')items=items.slice().reverse();   // real Ably default: newest first
       return {items,hasNext:()=>false,next:async()=>null};
     }
     async publish(name,data){

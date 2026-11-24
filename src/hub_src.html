@@ -554,9 +554,9 @@ async function abConnect(){
     live.subscribe(abLive);
     await dur.attach();await live.attach();
     // replay everything saved on the channel (up to the moment we attached), then go live
-    const items=[];let page=await dur.history({untilAttach:true,limit:1000,direction:'forwards'});
+    const items=[];let page=await dur.history({untilAttach:true,limit:1000});   // newest first (Ably does not allow forwards with untilAttach)
     for(;;){items.push(...page.items);if(!page.hasNext())break;page=await page.next()}
-    items.forEach(m=>abDur(m,true));
+    items.reverse().forEach(m=>abDur(m,true));
     const t=await rt.time();if(gen!==AB.gen)return;H.off=t-Date.now();
     AB.ready=true;onEvent(AB.core.snapshot(t));
     AB.queue.splice(0).forEach(m=>abDur(m,false));
