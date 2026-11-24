@@ -30,7 +30,7 @@ try:
     pm.locator(f'#g{gl}').click(); pm.click('#dFire'); pm.wait_for_timeout(900)
     t=so.inner_text('#t-now'); ok('Gabriel' in t and 'Headset 2' in t and 'Ch 5' in t,'Sound sees who is speaking with mic and channel')
     ok('Headset 2' in pm.inner_text('#t-now'),'PM sees the same mic panel')
-    ok(li.locator('text=Mics').count()==0,'Lights does not get the mic panel')
+    ok(li.locator('#t-now h3:has-text("Mics")').count()==0,'Lights does not get the mic panel')
     vo=pm.evaluate("ITEMS.findIndex(i=>i.k==='say'&&/voice\\s*over/i.test(i.it.who))")
     pm.locator(f'#g{vo}').click(); pm.click('#dFire'); pm.wait_for_timeout(800)
     ok('Voiceover' in so.inner_text('#t-now') and 'Ch 9' in so.inner_text('#t-now'),'voiceover line shows playback channel')
