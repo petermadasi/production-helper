@@ -223,7 +223,7 @@ function onEvent(m){
     case 'pos':H.pos=m.pos;ARM=null;onPos();break;
     case 'fire':if(m.on)H.fired[m.uid]=m.team;else delete H.fired[m.uid];renderSoft();break;
     case 'scene':H.scene=m.scene;renderSoft();break;
-    case 'reset':H.fired={};H.pos=-1;H.scene=null;H.visits=[];H.ready={};H.show={running:false};H.cd=null;ARM=null;renderAll();toast('Show was reset');break;
+    case 'reset':ppDone={};H.fired={};H.pos=-1;H.scene=null;H.visits=[];H.ready={};H.show={running:false};H.cd=null;ARM=null;renderAll();toast('Show was reset');break;
     case 'hello':if(m.id!==ID.cid)H.peers[m.id]={role:m.role,name:m.name,dev:m.dev,ptr:m.ptr,ts:Date.now()};renderSoft();break;
     case 'msg':{H.messages.push(m.msg);if(H.messages.length>600)H.messages.shift();incoming(m.msg);break}
     case 'ack':{const x=H.messages.find(y=>y.id===m.mid);if(x)x.acks[m.cid]=m.ack;renderSoft();break}
@@ -235,7 +235,7 @@ function onEvent(m){
     case 'timing':H.off=m.now-Date.now();H.show=m.show;H.visits=m.visits;H.plan=m.plan;renderSoft();break;
     case 'msgsclear':H.messages=[];renderSoft();break;
     case 'cd':H.cd=m.cd;cdLast='';renderCd();renderSoft();break;
-    case 'direct':H.pos=m.gi;ARM=null;if(ABLY)AB.posTs=Math.max(AB.posTs,m.ts||0);onPos();showDirect(m);break;
+    case 'direct':H.pos=m.gi;ARM=null;if(ABLY)AB.posTs=Math.max(AB.posTs,m.ts||0);onPos();ppRun(m);showDirect(m);break;
   }
 }
 function loadScript(){return fetch((ABLY?'/api/script':'/script')+'?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(buildScript)}
@@ -292,7 +292,7 @@ function applyPanels(){
   let st=$('#dynGrid');if(!st){st=document.createElement('style');st.id='dynGrid';document.head.appendChild(st)}
   st.textContent='@media (min-width:1000px){#grid{grid-template-areas:'+rows+';grid-template-columns:'+(R?'minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)':'minmax(0,1fr) minmax(0,1.25fr)')+'}}';
 }
-function showApp(){$('#login').hidden=true;$('#app').hidden=false;applyPanels()}
+function showApp(){$('#login').hidden=true;$('#app').hidden=false;applyPanels();ppProbe()}
 function showLogin(err){
   if(es){es.close();es=null}
   if(ABLY)abClose();
@@ -343,6 +343,7 @@ function rNow(){
    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${cur}</div>
    ${H.scene&&H.scene!==k?`<div class="chip" style="margin-top:8px;border-color:var(--PM)">PM highlight: ${E(sName(H.scene))}</div>`:''}</div>`;
   if(isBoss())h+=dirCard();
+  h+=ppCard();
   if(isTeam()){
     const c=nextCue(ID.role);
     h+=`<h3>Your next cue</h3><div class="card tcard" style="border-left-color:${col(ID.role)};padding:8px 12px">${c?`<div class="mu sm-t">${E(sName(sceneKeyAt(c.gi)))}</div><div>${cueChip(c)} ${E(c.text)}</div>`:'<span class="mu">No cues left</span>'}</div>`;
@@ -647,6 +648,29 @@ document.addEventListener('click',e=>{
   else if(b.dataset.cds){$('#cdSec').value=b.dataset.cds}
 });
 
+/* ----- ProPresenter bridge: only active on the Pro-P device when the page is opened through bridge/pp_bridge.js ----- */
+let PP=null,PPOK=null,ppDone={},ppQ=Promise.resolve(),ppT=0;
+function ppProbe(){
+  if(ID.role!=='PROJ'){PP=null;PPOK=null;return}
+  if(PP!==null)return;PP=false;
+  fetch('/pp-config',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(c=>{if(c&&c.bridge&&Array.isArray(c.rules)){PP=c;ppPing();clearInterval(ppT);ppT=setInterval(ppPing,10000);renderSoft()}}).catch(()=>{});
+}
+function ppPing(){fetch('/pp/v1/presentation/active',{cache:'no-store'}).then(r=>{PPOK=r.ok;renderSoft()}).catch(()=>{PPOK=false;renderSoft()})}
+function ppCall(pth,label){return fetch('/pp'+pth,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;PPOK=true;toast('ProPresenter: '+short(label,36))}).catch(()=>{PPOK=false;toast('ProPresenter did not respond',4000);renderSoft()})}
+function ppRun(m){
+  if(!PP||!PP.rules)return;
+  (m.cues||[]).forEach(cu=>{const c=CUEBY[cu.uid];if(!c||ppDone[cu.uid])return;
+    PP.rules.forEach(r=>{if(!r.path||r.team!==c.team)return;
+      try{if(r.match&&!new RegExp(r.match,'i').test(c.text))return;if(r.skip&&new RegExp(r.skip,'i').test(c.text))return}catch(e){return}
+      ppDone[cu.uid]=1;ppQ=ppQ.then(()=>ppCall(r.path,c.text)).then(()=>new Promise(f=>setTimeout(f,250)))})});
+}
+function ppCard(){
+  if(!PP)return '';
+  return `<h3>ProPresenter</h3><div class="card"><div class="row"><span class="dot ${PPOK?'on':PPOK===false?'off':''}"></span><span class="grow">${PPOK?'Connected':PPOK===false?'Not reachable. Check the network port.':'Checking…'}</span><button class="sm" data-pp="next">Next slide</button></div>
+   <div class="mu sm-t" style="margin-top:6px">Slides advance by themselves when the PM fires a Pro-P cue.</div></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(b&&PP)ppCall('/v1/presentation/active/next/trigger','next slide')});
+
 /* ----- MORE ----- */
 let INFO=null;
 function rMore(){
@@ -666,7 +690,7 @@ function rMore(){
    <div class="card"><button id="mOut">Leave / change PIN</button></div>`;
   if(ABLY){INFO={pin:ID.pin,port:'',ips:[],url:location.origin+'/?pin='+encodeURIComponent(ID.pin)};qrInto($('#qrBox'),INFO)}
   else if(!INFO)fetch('/info?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(i=>{INFO=i;qrInto($('#qrBox'),i)}).catch(()=>{});else qrInto($('#qrBox'),INFO);
-  $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';toast('Saved');renderAll()};
+  $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';PP=null;ppProbe();toast('Saved');renderAll()};
   $('#mpChat').onchange=e=>{LS.hbccNoChat=e.target.checked?'0':'1';applyPanels()};
   $('#mpNotes').onchange=e=>{LS.hbccNoNotes=e.target.checked?'0':'1';applyPanels()};
   $('#mpTeam').onchange=e=>{LS.hbccNoTeam=e.target.checked?'0':'1';applyPanels()};

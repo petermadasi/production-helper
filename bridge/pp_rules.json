@@ -1,0 +1,7 @@
+{
+  "_help": "Each rule runs when the PM fires a script line that contains a matching cue. team = PROJ, MUSIC, SOUND, LIGHTS or STAGE. path = a ProPresenter API path (open ProPresenter > Preferences > Network > API Documentation to see them). match / skip = optional words (regular expressions, not case sensitive) tested against the cue text. Rules with an empty path do nothing.",
+  "rules": [
+    { "team": "PROJ", "path": "/v1/presentation/active/next/trigger", "skip": "^video ends", "note": "every Pro-P cue shows the next slide" },
+    { "team": "MUSIC", "match": "begins|starts|enters", "path": "", "note": "paste the audio playlist or macro path from the API Documentation page here to start music automatically" }
+  ]
+}
