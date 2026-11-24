@@ -47,6 +47,8 @@ h3{margin:20px 2px 8px;font-size:12px;font-weight:700;color:var(--mu);text-trans
 #app{display:flex;flex-direction:column;height:100dvh}
 header{display:flex;gap:10px;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(0,0,0,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
 header .hl{flex:1;min-width:0}header .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px;font-size:17px}
+header .live{flex:none;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;letter-spacing:1.2px;background:var(--p2);color:var(--mu);border:1px solid var(--line)}header .live.on{background:#e5313f;color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(229,49,63,.55)}header .live.pause{background:var(--warn);color:#201800;border-color:transparent}
+header .sp{display:inline-block;border-radius:8px;padding:0 8px;margin-right:4px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:14px}
 header .tmw{text-align:right;line-height:1.1}header .tms{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mu)}header .tms.over{color:var(--bad)}header .tms.ok{color:var(--ok)}
 header .clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;padding:0 6px}
 button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}button.ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -67,8 +69,7 @@ button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}b
  #P-now{grid-area:now}#P-script{grid-area:script}#P-chat{grid-area:chat}#P-team{grid-area:team}#P-time{grid-area:time}#P-notes{grid-area:notes}
  .panel,#P-script,#P-chat,#P-team,#P-time,#P-notes{height:auto;max-height:none}
 }
-}
-@media (max-width:699px){header .clock{font-size:21px}#hRole{display:none}}
+@media (max-width:699px){header{gap:8px;padding-left:12px;padding-right:12px}header .clock{font-size:21px}#hRole,#hSub,#cdot{display:none}header .live{font-size:11px;padding:3px 8px}header .t{font-size:15px}header .sp{font-size:13px}header .hl{flex:1 1 0}}
 .cue{display:inline-block;border-radius:8px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px;font-weight:700;color:#0a0b10;background:var(--mu)}
 .cue.done{opacity:.4;text-decoration:line-through}
 .msg{border-left:3px solid var(--line);padding:9px 13px;margin:0 0 9px;background:var(--p1);border-radius:6px 16px 16px 6px}
@@ -124,8 +125,10 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
 <div id="app" hidden>
   <header>
     <span id="cdot" class="dot"></span>
+    <span class="live" id="hLive">NOT LIVE</span>
     <div class="hl"><div class="t" id="hTitle">Hub</div><div class="mu sm-t" id="hSub">Heaven Came Down, Immanuel Now</div></div>
     <div class="tmw" id="hTmw"><div class="clock" id="hClock">0:00</div><div class="tms" id="hTms"></div></div>
+    <button class="ok sm" id="hLiveBtn" hidden>Go live</button>
     <span class="chip" id="hRole"></span>
     <button class="sm ic" id="hMore" aria-label="Settings and invite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
@@ -304,11 +307,15 @@ function renderAll(soft){
 const ctxLock=()=>$('#sheet').classList.contains('on');
 function renderHeader(){
   $('#hRole').textContent=NAME[ID.role]+(ID.name?' · '+ID.name:'');$('#hRole').style.borderColor=col(ID.role);
-  const k=sceneKeyAt(H.pos),s=sceneOf(k);
-  $('#hTitle').textContent=s?`P${s.part} S${s.num} · ${s.title}`:'Waiting for the stage manager';
-  $('#hSub').textContent=H.show.running?'Timing running':H.show.endedAt?'Show ended':'Heaven Came Down, Immanuel Now';
+  const k=sceneKeyAt(H.pos),s=sceneOf(k),run=H.show.running,ended=H.show.endedAt,st=H.show.startedAt;
+  const L=$('#hLive');L.textContent=run?'● LIVE':ended?'ENDED':st?'PAUSED':'NOT LIVE';L.className='live '+(run?'on':ended?'':st?'pause':'');
+  const n=SCRIPT&&s?SCRIPT.scenes.indexOf(s)+1:0;
+  $('#hTitle').innerHTML=s?`<span class="sp">P${s.part} S${s.num}</span>${E(s.title)}`:'Waiting for the first cue';
+  $('#hSub').textContent=s&&SCRIPT?`Scene ${n} of ${SCRIPT.scenes.length} · Heaven Came Down, Immanuel Now`:'Heaven Came Down, Immanuel Now';
+  const gb=$('#hLiveBtn');gb.hidden=!(isBoss()&&!run&&!ended);gb.textContent=st?'Resume live':'Go live';
   $('#hClock').textContent=fmt(elapsed());hTms();
 }
+$('#hLiveBtn').onclick=()=>{post({t:'show',op:'start'})};
 function hTms(){
   const w=$('#hTmw'),off=LS.hbccNoTime==='1';w.hidden=off;if(off)return;
   const k=sceneKeyAt(H.pos),e=$('#hTms');if(!k){e.textContent='';e.className='tms';return}
@@ -331,10 +338,11 @@ function rNow(){
     else if(it.k==='say')cur=`<span class="mu sm-t">${E(it.it.who)}</span><br>${E(it.it.text)}`;
     else if(it.k==='dir'||it.k==='seg')cur=`<i class="mu">${E(it.it.text)}</i>`;
     else cur=it.it.cues.map(c=>`${cueChip(c,H.fired[c.uid])} ${E(c.text)}`).join('<br>')}
-  let h=(isBoss()?dirCard():'')+`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
+  let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Now on stage</div><div style="font-size:18px;font-weight:700">${k?E(sName(k)):'—'}</div></div>
    <div style="text-align:right"><div class="big js-act" data-k="${k||''}" style="font-size:24px">${fmt(ac)}</div><div class="mu sm-t">${pl?'planned '+fmt(pl):'no plan set'}</div></div></div>
    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">${cur}</div>
    ${H.scene&&H.scene!==k?`<div class="chip" style="margin-top:8px;border-color:var(--PM)">PM highlight: ${E(sName(H.scene))}</div>`:''}</div>`;
+  if(isBoss())h+=dirCard();
   if(isTeam()){
     const c=nextCue(ID.role);
     h+=`<h3>Your next cue</h3><div class="card tcard" style="border-left-color:${col(ID.role)};padding:8px 12px">${c?`<div class="mu sm-t">${E(sName(sceneKeyAt(c.gi)))}</div><div>${cueChip(c)} ${E(c.text)}</div>`:'<span class="mu">No cues left</span>'}</div>`;
@@ -515,7 +523,7 @@ function rTime(){
   let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Running time</div><div class="big" id="tmRun">${fmt(el_)}</div></div>
    <div class="grow" style="text-align:right"><div class="mu sm-t">Planned total</div><div class="big" style="font-size:22px">${tp?fmt(tp):'—'}</div>${tp&&run?`<div class="mu sm-t">forecast finish ${fmt(proj)}</div>`:''}</div></div>
    <div class="mu sm-t" style="margin-top:4px">${H.show.startedAt?'Started '+tod(H.show.startedAt):'Not started'}${ended?' · ended '+tod(ended):''}${run?' · <b style="color:var(--ok)">timing now</b>':''}</div>
-   ${isBoss()?`<div class="row" style="margin-top:8px">${run?'<button data-show="pause">Pause</button><button class="bad" data-show="end">End show</button>':'<button class="ok" data-show="start">'+(H.show.startedAt&&!ended?'Resume':'Start timing')+'</button>'}<button data-show="cleartiming">Clear</button><button id="usePlan" title="Use this run as the plan">Save as plan</button></div>`:''}
+   ${isBoss()?`<div class="row" style="margin-top:8px">${run?'<button data-show="pause">Pause</button><button class="bad" data-show="end">End show</button>':'<button class="ok" data-show="start">'+(H.show.startedAt&&!ended?'Resume live':'Go live')+'</button>'}<button data-show="cleartiming">Clear</button><button id="usePlan" title="Use this run as the plan">Save as plan</button></div>`:''}
    ${ended?`<div class="row" style="margin-top:8px">${reportBtns()}</div>`:''}</div>
    <table><tr><th>Scene</th><th class="n" style="text-align:right">Plan</th><th class="n" style="text-align:right">Actual</th><th class="n" style="text-align:right">±</th></tr>`;
   (SCRIPT?SCRIPT.scenes:[]).forEach(s=>{const key=s.part+'-'+s.num,p=H.plan[key],a=actual(key),d=p&&a?a-p:null;
@@ -575,11 +583,16 @@ function itemLabel(gi){const it=ITEMS[gi];if(!it)return '';
   if(it.k==='say')return (it.it.who?it.it.who+': ':'')+it.it.text;
   if(it.k==='cue')return it.it.cues.map(c=>c.label+' '+c.text).join(' / ');
   return it.it.text||''}
+function itemHtml(gi){const it=ITEMS[gi];if(!it)return '';
+  if(it.k==='h')return `<b>Part ${it.s.part} · Scene ${it.s.num}: ${E(it.s.title)}</b>`;
+  if(it.k==='say')return `<span class="w mu sm-t" style="font-weight:700;letter-spacing:.6px;text-transform:uppercase">${E(it.it.who)}</span><br>${E(it.it.text)}`;
+  if(it.k==='cue')return it.it.cues.map(c=>`<div style="margin:3px 0">${cueChip(c,H.fired[c.uid])} ${E(c.text)}</div>`).join('');
+  return `<i class="mu">${E(it.it.text)}</i>`}
 function dirCard(){
   const on=dirOn(),a=armIdx(),c=H.cd,live=c&&c.endsAt-now()>-2500;
   return `<h3>Director</h3><div class="card" style="border-color:var(--PM)">
    <div class="mu sm-t">${on?'Tap a script line to choose it, then FIRE. Every screen follows and each team gets its cues.':'Director mode is off. Script taps add notes.'}</div>
-   ${on&&a>=0?`<div class="mu sm-t" style="margin-top:8px">${E(itemKind(a))} next</div><div style="font-weight:700;margin-bottom:8px">${E(short(itemLabel(a),90))}</div>`:''}
+   ${on&&a>=0?`<div class="mu sm-t" style="margin-top:8px">${E(itemKind(a))} next</div><div style="margin:2px 0 10px;font-size:16px">${itemHtml(a)}</div>`:''}
    <div class="row" style="margin-top:8px"><button class="pri grow" id="dFire" style="min-height:64px;font-size:20px" ${on&&a>=0?'':'disabled'}>FIRE ▶</button><button id="dCd" style="min-height:64px">⏱ ${cdDef()}s</button>${live?'<button class="bad" id="dCdX" style="min-height:64px">Stop</button>':''}</div>
    <div class="row" style="margin-top:8px"><button class="sm" id="dTog">${on?'Director mode: ON':'Director mode: OFF'}</button></div></div>`;
 }
