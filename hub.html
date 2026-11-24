@@ -56,18 +56,24 @@ button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}b
 .panel{display:flex;flex-direction:column;min-height:0;background:radial-gradient(130% 70% at 0% 0%,rgba(var(--pcr),.26),transparent 65%),radial-gradient(90% 60% at 100% 100%,rgba(var(--pcr),.12),transparent 70%),linear-gradient(165deg,rgba(var(--pcr),.10),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 40px -20px #000}
 .ph{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid rgba(var(--pcr),.28);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.7);background:linear-gradient(90deg,rgba(var(--pcr),.22),rgba(0,0,0,.25) 70%);flex:none}
 .ph .led{width:7px;height:7px;border-radius:50%;background:rgb(var(--pcr));box-shadow:0 0 10px rgb(var(--pcr))}
-#P-mics{--pcr:76,180,255}#P-now{--pcr:124,140,255}#P-script{--pcr:176,107,255}#P-chat{--pcr:52,224,176}#P-team{--pcr:255,138,101}#P-time{--pcr:255,185,56}#P-notes{--pcr:255,122,184}.ph .cnt{margin-left:auto;color:var(--warn)}.ph #followBtn{margin-left:auto;text-transform:none;letter-spacing:0;min-height:28px;padding:2px 12px;font-size:12px}
+#P-out{--pcr:255,90,90}#P-mics{--pcr:76,180,255}
+.scr{aspect-ratio:16/9;border-radius:12px;background:radial-gradient(120% 120% at 30% 20%,#27305a,#07080f);border:1px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px}
+.scr .tx{font-size:clamp(16px,2.6vw,30px);font-weight:800;line-height:1.25}.scr .tg2{position:absolute;top:8px;left:10px;font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--mu);text-transform:uppercase}
+.scr.vid{background:linear-gradient(135deg,#1b2a4a,#4a1b3a,#1b4a3a);background-size:300% 300%;animation:vg 6s linear infinite}@keyframes vg{50%{background-position:100% 100%}}
+.mono{font-variant-numeric:tabular-nums;font-size:18px}.mtime{margin-top:10px;align-items:baseline}.pbar{height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;width:0;background:var(--SOUND,#4cb4ff)}
+.vu{display:flex;gap:3px;align-items:flex-end;height:26px}.vu i{width:6px;height:6px;border-radius:2px;background:#34e0b0}.vu.on i{animation:vu .6s ease-in-out infinite alternate}.vu.on i:nth-child(2n){animation-duration:.45s}.vu.on i:nth-child(3n){animation-duration:.8s}@keyframes vu{to{height:26px}}
+.rec{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b3b;margin-right:6px;animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.25}}#P-now{--pcr:124,140,255}#P-script{--pcr:176,107,255}#P-chat{--pcr:52,224,176}#P-team{--pcr:255,138,101}#P-time{--pcr:255,185,56}#P-notes{--pcr:255,122,184}.ph .cnt{margin-left:auto;color:var(--warn)}.ph #followBtn{margin-left:auto;text-transform:none;letter-spacing:0;min-height:28px;padding:2px 12px;font-size:12px}
 .pb{flex:1;min-height:0;overflow:auto;padding:12px;position:relative;-webkit-overflow-scrolling:touch}
 .pb .card{background:rgba(255,255,255,.035);backdrop-filter:none;-webkit-backdrop-filter:none}
 #P-chat .pb{display:flex;flex-direction:column;padding:0;overflow:hidden}#chatList{flex:1;min-height:0;overflow:auto;padding:12px}#composer{flex:none;padding:10px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.25)}
 /* phone / small: panels stacked in one scrolling page */
-#P-now{max-height:none}#P-script{height:72dvh}#P-chat{height:68dvh}#P-team,#P-time,#P-notes,#P-mics{max-height:70dvh}
+#P-now{max-height:none}#P-script{height:72dvh}#P-chat{height:68dvh}#P-team,#P-time,#P-notes,#P-mics,#P-out{max-height:70dvh}
 @media (min-width:700px) and (max-width:999px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#P-script{grid-row:span 2;height:auto;min-height:72dvh}#P-chat{height:auto;min-height:60dvh}}
 /* wide screens: one control panel, every panel on screen at once */
 @media (min-width:1000px){
  #grid{overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"now script chat" "now script chat" "team script notes" "time script notes";align-content:stretch}
- #P-now{grid-area:now}#P-script{grid-area:script}#P-chat{grid-area:chat}#P-mics{grid-area:mics}#P-team{grid-area:team}#P-time{grid-area:time}#P-notes{grid-area:notes}
- .panel,#P-script,#P-chat,#P-team,#P-time,#P-notes,#P-mics{height:auto;max-height:none}
+ #P-now{grid-area:now}#P-script{grid-area:script}#P-chat{grid-area:chat}#P-out{grid-area:out}#P-mics{grid-area:mics}#P-team{grid-area:team}#P-time{grid-area:time}#P-notes{grid-area:notes}
+ .panel,#P-script,#P-chat,#P-team,#P-time,#P-notes,#P-mics,#P-out{height:auto;max-height:none}
 }
 @media (max-width:699px){header{gap:8px;padding-left:12px;padding-right:12px}header .clock{font-size:21px}#hRole,#hSub,#cdot{display:none}header .live{font-size:11px;padding:3px 8px}header .t{font-size:15px}header .sp{font-size:13px}header .hl{flex:1 1 0}}
 .cue{display:inline-block;border-radius:8px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px;font-weight:700;color:#0a0b10;background:var(--mu)}
@@ -149,6 +155,7 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
     <section class="panel" id="P-team"><div class="ph"><i class="led"></i><span>Teams</span></div><div class="pb" id="t-board"></div></section>
     <section class="panel" id="P-time"><div class="ph"><i class="led"></i><span>Timing</span></div><div class="pb" id="t-time"></div></section>
     <section class="panel" id="P-mics" hidden><div class="ph"><i class="led"></i><span>Mics &amp; channels</span></div><div class="pb" id="t-mics"></div></section>
+    <section class="panel" id="P-out" hidden><div class="ph"><i class="led"></i><span>Show monitor · demo</span></div><div class="pb" id="t-out"></div></section>
     <div id="noPanels" class="card" hidden style="grid-column:1/-1;text-align:center;padding:30px"><h2>All panels are hidden</h2><div class="mu">Open the gear (top right) and turn panels back on.</div></div>
     <section class="panel" id="P-notes"><div class="ph"><i class="led"></i><span>Notes</span><span class="cnt" id="nCount"></span></div><div class="pb" id="t-notes"></div></section>
   </main>
@@ -2545,7 +2552,7 @@ function onEvent(m){
     case 'msgsclear':H.messages=[];renderSoft();break;
     case 'patch':H.patch=m.patch||{mic:{},src:{}};renderSoft();break;
     case 'cd':H.cd=m.cd;cdLast='';renderCd();renderSoft();break;
-    case 'direct':H.pos=m.gi;ARM=null;if(ABLY)AB.posTs=Math.max(AB.posTs,m.ts||0);onPos();ppRun(m);showDirect(m);break;
+    case 'direct':demoRun(m);H.pos=m.gi;ARM=null;if(ABLY)AB.posTs=Math.max(AB.posTs,m.ts||0);onPos();ppRun(m);showDirect(m);break;
   }
 }
 function loadScript(){return fetch((ABLY?'/api/script':'/script')+'?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(buildScript)}
@@ -2593,15 +2600,15 @@ function onPos(){
   renderSoft();
   if(follow)setTimeout(scrollLive,30);
 }
-const PANELS=[['Now','now','Now & calls'],['Script','script','Script'],['Chat','chat','Chat'],['Notes','notes','Notes'],['Team','team','Teams'],['Time','time','Timing'],['Mics','mics','Mics & channels']];
-const myPanels=()=>PANELS.filter(([n])=>n!=='Mics'||ID.role==='SOUND'||isBoss());
+const PANELS=[['Now','now','Now & calls'],['Script','script','Script'],['Chat','chat','Chat'],['Notes','notes','Notes'],['Team','team','Teams'],['Time','time','Timing'],['Mics','mics','Mics & channels'],['Out','out','Show monitor (demo)']];
+const myPanels=()=>PANELS.filter(([n])=>n==='Out'?outWanted():n!=='Mics'||ID.role==='SOUND'||isBoss());
 function applyPanels(){
   document.documentElement.style.setProperty('--cz',LS.hbccCz||'1.5');
-  const on={};PANELS.forEach(([n,k])=>{on[k]=n==='Mics'?micWanted():LS['hbccNo'+n]!=='1';$('#P-'+k).hidden=!on[k]});
+  const on={};PANELS.forEach(([n,k])=>{on[k]=n==='Mics'?micWanted():n==='Out'?outWanted()&&LS.hbccNoOut!=='1':LS['hbccNo'+n]!=='1';$('#P-'+k).hidden=!on[k]});
   hTms();
   // wide-screen layout: rebuild the grid from whichever panels are visible (3 columns: now/team/time | script | chat/notes)
   const rows3=a=>{const w=a.length===1?[4]:a.length===2?[2,2]:[2,1,1],r=[];a.forEach((k,i)=>{for(let j=0;j<w[i];j++)r.push(k)});return r};
-  const left=['now','team','time'].filter(k=>on[k]),right=['mics','chat','notes'].filter(k=>on[k]),cols=[];
+  const left=['now','team','time'].filter(k=>on[k]),right=['out','mics','chat','notes'].filter(k=>on[k]),cols=[];
   if(left.length)cols.push({w:'minmax(0,1fr)',r:rows3(left)});
   if(on.script)cols.push({w:'minmax(0,1.25fr)',r:Array(4).fill('script')});
   if(right.length)cols.push({w:'minmax(0,1fr)',r:rows3(right)});
@@ -2619,7 +2626,7 @@ function put(el,h){if(!el||el._h===h)return false;el._h=h;el.innerHTML=h;return 
 function renderAll(soft){
   renderHeader();renderOverlay();watchTeam();
   if(soft&&ctxLock())return;
-  [rNow,rChat,rScript,rBoard,rTime,rNotes,rMics].forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});
+  [rNow,rChat,rScript,rBoard,rTime,rNotes,rMics,rOut].forEach(f=>{try{f()}catch(e){console.error(f.name,e)}});
 }
 const ctxLock=()=>$('#sheet').classList.contains('on');
 function renderHeader(){
@@ -3044,6 +3051,58 @@ function ppCard(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(b&&PP)ppCall('/v1/presentation/active/next/trigger','next slide')});
 
+/* ----- demo show monitor: simulates ProPresenter slides, video and music so the team can see the idea (no real stream) ----- */
+const outWanted=()=>isPM()&&LS.hbccDemo!=='0';
+let DM={slide:0,stxt:'Waiting for the first slide',sAt:0,vid:null,aud:null,log:[],auto:null};
+const SLIDE_NOM=45;   // demo: nominal seconds a slide stays up (the bar fills over this time)
+const audDur=t=>150+([...t].reduce((a,c)=>a+c.charCodeAt(0),0)%110);   // demo track length 2:30-4:20
+function dmSlide(t){DM.slide++;DM.stxt=t;DM.sAt=Date.now();DM.vid=null}
+function demoRun(m){
+  if(!outWanted())return;
+  (m.cues||[]).forEach(cu=>{const c=CUEBY[cu.uid];if(!c)return;let ev='';
+    if(c.team==='PROJ'){if(/^video ends/i.test(c.text)){DM.vid=null;ev='Video stopped'}else if(/video|play/i.test(c.text)){DM.vid={t:c.text,s:Date.now(),d:30};ev='Video: '+c.text}else{dmSlide(c.text);ev='Slide '+DM.slide+': '+c.text}}
+    else if(c.team==='MUSIC'){if(/begins|starts|enters/i.test(c.text)){DM.aud={t:c.text,s:Date.now(),d:audDur(c.text)};ev='Music: '+c.text}else if(/ends|fades|stops|out/i.test(c.text)){DM.aud=null;ev='Music stopped'}}
+    if(ev)DM.log.unshift(short(ev,60));});
+  DM.log=DM.log.slice(0,6);renderSoft();
+}
+const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function rOut(){
+  if(!outWanted()){put($('#t-out'),'');return}
+  const v=DM.vid,a=DM.aud,now=Date.now();
+  put($('#t-out'),`<div class="row" style="margin-bottom:8px"><span class="dot on"></span><span class="grow"><b>ProPresenter</b> · connected (simulated)</span><button class="sm ${DM.auto?'pri':''}" data-dm="auto">${DM.auto?'Stop demo':'Run demo'}</button></div>
+   <div class="scr ${v?'vid':''}"><div class="tg2">${v?'<span class="rec"></span>Video playing':'Slide '+DM.slide}</div><div class="tx">${E(v?v.t:DM.stxt)}</div></div>
+   <div class="row mtime"><span class="mu sm-t">${v?'Video time':'Slide time'}</span><span class="grow"></span><b class="mono" id="dmS">${v?mmss(now-v.s)+' / '+mmss(v.d*1000):DM.sAt?mmss(now-DM.sAt):'0:00'}</b></div>
+   <div class="pbar"><i id="dmV" style="width:${v?Math.min(100,(now-v.s)/v.d/10):DM.sAt?Math.min(100,(now-DM.sAt)/SLIDE_NOM/10):0}%"></i></div>
+   <div class="row" style="margin-top:12px;align-items:center"><div class="vu ${a||v?'on':''}">${'<i></i>'.repeat(10)}</div><div class="grow"><div class="mu sm-t">${a?'Music playing':v?'Video audio':'Audio idle'}</div><div style="font-weight:700">${E(a?a.t:v?v.t:'—')}</div></div></div>
+   <div class="row mtime"><span class="mu sm-t">Audio time</span><span class="grow"></span><b class="mono" id="dmT">${a?mmss(now-a.s)+' / '+mmss(a.d*1000)+' · −'+mmss(a.d*1000-(now-a.s)):'—'}</b></div>
+   <div class="pbar"><i id="dmA" style="background:#34e0b0;width:${a?Math.min(100,(now-a.s)/a.d/10):0}%"></i></div>
+   <div class="row" style="margin-top:10px"><button class="sm" data-dm="next">Next slide</button><button class="sm" data-dm="vid">Test video</button><button class="sm" data-dm="aud">Test music</button><button class="sm" data-dm="stop">Stop all</button></div>
+   <div class="mu sm-t" style="margin-top:10px">Recent</div>${DM.log.map(x=>`<div class="sm-t">${E(x)}</div>`).join('')||'<div class="mu sm-t">Fire a line with Pro-P or Music cues to see it here.</div>'}
+   <div class="mu sm-t" style="margin-top:8px">Demo only: shows what the real ProPresenter link would do. Nothing is streamed.</div>`);
+}
+setInterval(()=>{if(!outWanted())return;const v=DM.vid,a=DM.aud,n=Date.now();
+  if(v&&n-v.s>v.d*1000){DM.vid=null;rOut();return}
+  if(a&&n-a.s>a.d*1000){DM.aud=null;DM.log.unshift('Music ended');rOut();return}
+  const S=$('#dmS'),T=$('#dmT'),V=$('#dmV'),A=$('#dmA');
+  if(S)S.textContent=v?mmss(n-v.s)+' / '+mmss(v.d*1000):DM.sAt?mmss(n-DM.sAt):'0:00';
+  if(V)V.style.width=(v?Math.min(100,(n-v.s)/v.d/10):DM.sAt?Math.min(100,(n-DM.sAt)/SLIDE_NOM/10):0)+'%';
+  if(T)T.textContent=a?mmss(n-a.s)+' / '+mmss(a.d*1000)+' · −'+mmss(a.d*1000-(n-a.s)):'—';
+  if(A)A.style.width=(a?Math.min(100,(n-a.s)/a.d/10):0)+'%'},500);
+function dmAutoStop(){if(DM.auto){DM.auto.forEach(clearTimeout);DM.auto=null}}
+function dmAuto(){   // scripted sample so the team can see it without firing the show
+  dmAutoStop();const T=[],at=(ms,f)=>T.push(setTimeout(()=>{f();rOut()},ms));
+  at(0,()=>{DM.aud={t:'Music begins: Opening theme',s:Date.now(),d:195};dmSlide('Welcome · Heaven Came Down')});
+  at(9000,()=>dmSlide('The Prophecies · Isaiah 9:6'));
+  at(19000,()=>dmSlide('Prophecy fulfilled'));
+  at(28000,()=>{DM.vid={t:'Video: Nativity montage',s:Date.now(),d:20}});
+  at(49000,()=>dmSlide('Immanuel · God with us'));
+  at(60000,()=>{DM.auto=null});
+  DM.auto=T;DM.log.unshift('Demo started');rOut();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;const k=b.dataset.dm;
+  if(k==='auto'){DM.auto?dmAutoStop():dmAuto();rOut();return}
+  if(k==='next')dmSlide('Slide '+(DM.slide+1));else if(k==='vid')DM.vid={t:'Test video',s:Date.now(),d:30};else if(k==='aud')DM.aud={t:'Test music',s:Date.now(),d:audDur('Test music')};else{dmAutoStop();DM.vid=null;DM.aud=null}rOut()});
+
 /* ----- MORE ----- */
 let INFO=null;
 function rMore(){
@@ -3061,12 +3120,14 @@ function rMore(){
      ${ABLY?`<button data-ab="report">Show report</button><button data-ab="export">Download data</button>`:`<a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Show report</button></a>
      <a href="/export?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Download data</button></a>
      <a href="/?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Cue player</button></a>`}</div>
+     ${isPM()?`<label class="tg" style="margin-top:10px"><input type="checkbox" id="mDemo" ${LS.hbccDemo!=='0'?'checked':''}> Show monitor: simulated ProPresenter slide and audio times (demo)</label>`:''}
      ${isBoss()?`<div class="row" style="margin-top:10px"><button id="mTestData">Load test data</button></div><div class="mu sm-t" style="margin:4px 0 0">Fills in sample mics and channels, scene times and one note per team so every screen has something to show. Safe to use at rehearsal.</div>`:''}
      ${isBoss()?`<div class="row" style="margin-top:10px"><button class="bad" id="mReset">Reset show</button><button id="mClr">Clear chat</button></div><div class="mu sm-t" style="margin-top:6px">Reset clears cue progress, playhead, timing and readiness. Notes and plan are kept; a backup file is saved on the server.</div>`:''}</div>
    <div class="card"><button id="mOut">Leave / change PIN</button></div>`;
   if(ABLY){INFO={pin:ID.pin,port:'',ips:[],url:location.origin+'/?pin='+encodeURIComponent(ID.pin)};qrInto($('#qrBox'),INFO)}
   else if(!INFO)fetch('/info?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(i=>{INFO=i;qrInto($('#qrBox'),i)}).catch(()=>{});else qrInto($('#qrBox'),INFO);
   $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';PP=null;ppProbe();applyPanels();toast('Saved');renderAll()};
+  if($('#mDemo'))$('#mDemo').onchange=e=>{LS.hbccDemo=e.target.checked?'1':'0';applyPanels();renderAll();rMore()};
   myPanels().forEach(([n])=>{$('#mp'+n).onchange=e=>{LS['hbccNo'+n]=e.target.checked?'0':'1';applyPanels()}});
   $('#mpAllOff').onclick=()=>{myPanels().forEach(([n])=>{LS['hbccNo'+n]='1';$('#mp'+n).checked=false});applyPanels()};
   $('#mpAllOn').onclick=()=>{myPanels().forEach(([n])=>{LS['hbccNo'+n]='0';$('#mp'+n).checked=true});applyPanels()};
