@@ -61,6 +61,13 @@ try:
     # fire again walks forward (auto-arm next)
     pm.click('#dFire'); pm.wait_for_timeout(600)
     ok(json.loads(get(f'/state?pin={PIN}'))['pos']==gi+1,'FIRE again moves to the next line')
+    # panels can be hidden in settings; layout re-flows
+    pm.click('#hMore'); pm.wait_for_selector('#mpChat'); pm.uncheck('#mpChat'); pm.uncheck('#mpNotes'); pm.click('#mClose'); pm.wait_for_timeout(300)
+    ok(pm.locator('#P-chat').is_hidden() and pm.locator('#P-notes').is_hidden(),'Chat and Notes panels hidden')
+    ok(pm.locator('#P-script').bounding_box()['width']>600,'script panel expands when both are hidden')
+    pm.reload(); pm.wait_for_selector('#app:not([hidden])'); ok(pm.locator('#P-chat').is_hidden(),'hidden setting survives reload')
+    pm.click('#hMore'); pm.wait_for_selector('#mpChat'); pm.check('#mpChat'); pm.click('#mClose'); pm.wait_for_timeout(300)
+    ok(pm.locator('#P-chat').is_visible() and pm.locator('#P-notes').is_hidden(),'Chat back, Notes still hidden')
     pm.screenshot(path='/tmp/director_pm.png'); li.screenshot(path='/tmp/director_lights.png')
 finally:
     srv.terminate()

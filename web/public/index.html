@@ -64,6 +64,9 @@ button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}b
  #grid{overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"now script chat" "now script chat" "team script notes" "time script notes";align-content:stretch}
  #P-now{grid-area:now}#P-script{grid-area:script}#P-chat{grid-area:chat}#P-team{grid-area:team}#P-time{grid-area:time}#P-notes{grid-area:notes}
  .panel,#P-script,#P-chat,#P-team,#P-time,#P-notes{height:auto;max-height:none}
+ #grid.nc{grid-template-areas:"now script notes" "now script notes" "team script notes" "time script notes"}
+ #grid.nn{grid-template-areas:"now script chat" "now script chat" "team script chat" "time script chat"}
+ #grid.nc.nn{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"now script" "now script" "team script" "time script"}
 }
 @media (max-width:699px){header .clock{font-size:21px}#hRole{display:none}}
 .cue{display:inline-block;border-radius:8px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px;font-weight:700;color:#0a0b10;background:var(--mu)}
@@ -2760,7 +2763,9 @@ function onPos(){
   renderSoft();
   if(follow)setTimeout(scrollLive,30);
 }
-function showApp(){$('#login').hidden=true;$('#app').hidden=false}
+function applyPanels(){const nc=LS.hbccNoChat==='1',nn=LS.hbccNoNotes==='1';
+  $('#grid').classList.toggle('nc',nc);$('#grid').classList.toggle('nn',nn);$('#P-chat').hidden=nc;$('#P-notes').hidden=nn}
+function showApp(){$('#login').hidden=true;$('#app').hidden=false;applyPanels()}
 function showLogin(err){
   if(es){es.close();es=null}
   if(ABLY)abClose();
@@ -3102,6 +3107,8 @@ function rMore(){
    <select id="mRole">${ROLEOPT.map(r=>`<option value="${r}" ${r===ID.role?'selected':''}>${NAME[r]}</option>`).join('')}</select>
    <label class="tg" style="margin-top:10px"><input type="checkbox" id="mMute" ${LS.hbccMute==='1'?'checked':''}> Mute alert sounds (vibration stays)</label>
    <div class="row"><button class="pri" id="mSave">Save</button><button id="mTest">Test alert</button></div></div>
+   <div class="card"><h2>Panels</h2><div class="mu sm-t" style="margin-bottom:6px">Show or hide panels on this device. The rest of the screen expands to fill the space.</div>
+    <label class="tg"><input type="checkbox" id="mpChat" ${LS.hbccNoChat==='1'?'':'checked'}> Chat</label><label class="tg"><input type="checkbox" id="mpNotes" ${LS.hbccNoNotes==='1'?'':'checked'}> Notes</label></div>
    <div class="card"><h2>Invite the crew</h2><div id="qrBox" class="mu">Loading…</div></div>
    <div class="card"><h2>Show tools</h2><div class="row">
      ${ABLY?`<button data-ab="report">Show report</button><button data-ab="export">Download data</button>`:`<a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Show report</button></a>
@@ -3112,6 +3119,8 @@ function rMore(){
   if(ABLY){INFO={pin:ID.pin,port:'',ips:[],url:location.origin+'/?pin='+encodeURIComponent(ID.pin)};qrInto($('#qrBox'),INFO)}
   else if(!INFO)fetch('/info?pin='+encodeURIComponent(ID.pin)).then(r=>r.json()).then(i=>{INFO=i;qrInto($('#qrBox'),i)}).catch(()=>{});else qrInto($('#qrBox'),INFO);
   $('#mSave').onclick=()=>{ID.name=$('#mName').value.trim();ID.role=$('#mRole').value;LS.hbccMute=$('#mMute').checked?'1':'0';saveID();$('#composer').dataset.role='';toast('Saved');renderAll()};
+  $('#mpChat').onchange=e=>{LS.hbccNoChat=e.target.checked?'0':'1';applyPanels()};
+  $('#mpNotes').onchange=e=>{LS.hbccNoNotes=e.target.checked?'0':'1';applyPanels()};
   $('#mTest').onclick=()=>{unlockAudio();beep('alert');toast('That was the alert sound')};
   $('#mOut').onclick=()=>{ID.pin='';saveID();showLogin('')};
   if(isBoss()){$('#mReset').onclick=()=>{if(confirm('Reset the show for EVERYONE (cue progress, playhead, timing)?'))post({t:'reset'})};$('#mClr').onclick=()=>{if(confirm('Clear all chat messages?'))post({t:'clearmsgs'})}}
