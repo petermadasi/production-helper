@@ -47,6 +47,7 @@ h3{margin:20px 2px 8px;font-size:12px;font-weight:700;color:var(--mu);text-trans
 #app{display:flex;flex-direction:column;height:100dvh}
 header{display:flex;gap:10px;align-items:center;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(0,0,0,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
 header .hl{flex:1;min-width:0}header .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px;font-size:17px}
+header .tmw{text-align:right;line-height:1.1}header .tms{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mu)}header .tms.over{color:var(--bad)}header .tms.ok{color:var(--ok)}
 header .clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;padding:0 6px}
 button.ic{padding:0;width:40px;min-height:40px;display:grid;place-items:center}button.ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #grid{flex:1;min-height:0;overflow:auto;display:grid;gap:12px;padding:12px;grid-template-columns:minmax(0,1fr);align-content:start}
@@ -124,7 +125,7 @@ label.tg{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--l
   <header>
     <span id="cdot" class="dot"></span>
     <div class="hl"><div class="t" id="hTitle">Hub</div><div class="mu sm-t" id="hSub">Heaven Came Down, Immanuel Now</div></div>
-    <div class="clock" id="hClock">0:00</div>
+    <div class="tmw" id="hTmw"><div class="clock" id="hClock">0:00</div><div class="tms" id="hTms"></div></div>
     <span class="chip" id="hRole"></span>
     <button class="sm ic" id="hMore" aria-label="Settings and invite"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
@@ -280,10 +281,10 @@ function onPos(){
   if(follow)setTimeout(scrollLive,30);
 }
 function applyPanels(){
-  const off={chat:LS.hbccNoChat==='1',notes:LS.hbccNoNotes==='1',team:LS.hbccNoTeam==='1'};
-  $('#P-chat').hidden=off.chat;$('#P-notes').hidden=off.notes;$('#P-team').hidden=off.team;
+  const off={chat:LS.hbccNoChat==='1',notes:LS.hbccNoNotes==='1',team:LS.hbccNoTeam==='1',time:LS.hbccNoTime==='1'};
+  $('#P-chat').hidden=off.chat;$('#P-notes').hidden=off.notes;$('#P-team').hidden=off.team;$('#P-time').hidden=off.time;hTms();
   // wide-screen layout: rebuild the grid areas from whatever panels are visible
-  const L=off.team?['now','now','time','time']:['now','now','team','time'],R=off.chat&&off.notes?null:off.chat?['notes','notes','notes','notes']:off.notes?['chat','chat','chat','chat']:['chat','chat','notes','notes'];
+  const L=off.team&&off.time?['now','now','now','now']:off.team?['now','now','time','time']:off.time?['now','now','team','team']:['now','now','team','time'],R=off.chat&&off.notes?null:off.chat?['notes','notes','notes','notes']:off.notes?['chat','chat','chat','chat']:['chat','chat','notes','notes'];
   const rows=[0,1,2,3].map(i=>'"'+L[i]+' script'+(R?' '+R[i]:'')+'"').join(' ');
   let st=$('#dynGrid');if(!st){st=document.createElement('style');st.id='dynGrid';document.head.appendChild(st)}
   st.textContent='@media (min-width:1000px){#grid{grid-template-areas:'+rows+';grid-template-columns:'+(R?'minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)':'minmax(0,1fr) minmax(0,1.25fr)')+'}}';
@@ -306,7 +307,13 @@ function renderHeader(){
   const k=sceneKeyAt(H.pos),s=sceneOf(k);
   $('#hTitle').textContent=s?`P${s.part} S${s.num} · ${s.title}`:'Waiting for the stage manager';
   $('#hSub').textContent=H.show.running?'Timing running':H.show.endedAt?'Show ended':'Heaven Came Down, Immanuel Now';
-  $('#hClock').textContent=fmt(elapsed());
+  $('#hClock').textContent=fmt(elapsed());hTms();
+}
+function hTms(){
+  const w=$('#hTmw'),off=LS.hbccNoTime==='1';w.hidden=off;if(off)return;
+  const k=sceneKeyAt(H.pos),e=$('#hTms');if(!k){e.textContent='';e.className='tms';return}
+  const a=actual(k),p=H.plan[k];e.textContent=(a||H.show.running?'Scene '+fmt(a):'')+(p?(a||H.show.running?' / ':'Plan ')+fmt(p):'');
+  e.className='tms'+(p&&a>p+5?' over':p&&a&&a<=p?' ok':'');
 }
 $('#hMore').onclick=()=>{unlockAudio();openSheet('<div id="t-more"></div><div class="row" style="margin-top:6px"><button id="mClose" class="grow">Close</button></div>');rMore();$('#mClose').onclick=closeSheet};
 function openSheet(html){$('#sheet').innerHTML=html;$('#sheet').classList.add('on');$('#shade').classList.add('on')}
@@ -498,6 +505,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ----- TIME ----- */
+function reportBtns(){return ABLY?`<button class="pri" data-ab="report">Show report</button><button data-ab="export">Download data</button>`:`<a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button class="pri">Show report</button></a><a href="/export?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Download data</button></a>`}
 function rTime(){
   const el=$('#t-time'),run=H.show.running,ended=H.show.endedAt;
   const k=sceneKeyAt(H.pos);
@@ -507,21 +515,25 @@ function rTime(){
   let h=`<div class="card"><div class="row"><div class="grow"><div class="mu sm-t">Running time</div><div class="big" id="tmRun">${fmt(el_)}</div></div>
    <div class="grow" style="text-align:right"><div class="mu sm-t">Planned total</div><div class="big" style="font-size:22px">${tp?fmt(tp):'—'}</div>${tp&&run?`<div class="mu sm-t">forecast finish ${fmt(proj)}</div>`:''}</div></div>
    <div class="mu sm-t" style="margin-top:4px">${H.show.startedAt?'Started '+tod(H.show.startedAt):'Not started'}${ended?' · ended '+tod(ended):''}${run?' · <b style="color:var(--ok)">timing now</b>':''}</div>
-   ${isBoss()?`<div class="row" style="margin-top:8px">${run?'<button data-show="pause">Pause</button><button class="bad" data-show="end">End show</button>':'<button class="ok" data-show="start">'+(H.show.startedAt&&!ended?'Resume':'Start timing')+'</button>'}<button data-show="cleartiming">Clear</button><button id="usePlan" title="Use this run as the plan">Save as plan</button></div>`:''}</div>
+   ${isBoss()?`<div class="row" style="margin-top:8px">${run?'<button data-show="pause">Pause</button><button class="bad" data-show="end">End show</button>':'<button class="ok" data-show="start">'+(H.show.startedAt&&!ended?'Resume':'Start timing')+'</button>'}<button data-show="cleartiming">Clear</button><button id="usePlan" title="Use this run as the plan">Save as plan</button></div>`:''}
+   ${ended?`<div class="row" style="margin-top:8px">${reportBtns()}</div>`:''}</div>
    <table><tr><th>Scene</th><th class="n" style="text-align:right">Plan</th><th class="n" style="text-align:right">Actual</th><th class="n" style="text-align:right">±</th></tr>`;
   (SCRIPT?SCRIPT.scenes:[]).forEach(s=>{const key=s.part+'-'+s.num,p=H.plan[key],a=actual(key),d=p&&a?a-p:null;
     h+=`<tr class="${key===k?'cur':''}"><td>P${s.part} S${s.num}<br><span class="mu sm-t">${E(s.title)}</span></td><td class="n" ${isBoss()?`data-plan="${key}" style="cursor:pointer;text-decoration:underline dotted"`:''}>${p?fmt(p):'–'}</td><td class="n js-act" data-k="${key}" data-dash="1">${a?fmt(a):'–'}</td><td class="n ${d>5?'over':d<-5?'under':''}">${d==null?'':(d>0?'+':'−')+fmt(Math.abs(d))}</td></tr>`});
   put(el,h+'</table>'+(isBoss()?'<div class="mu sm-t" style="margin-top:6px">Tap a Plan time to set it (minutes:seconds). Timing follows the stage manager’s playhead while it is running.</div>':''));
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-show]');if(b){post({t:'show',op:b.dataset.show});return}
+  const b=e.target.closest('[data-show]');if(b){const op=b.dataset.show;
+    if(op==='end'){if(!confirm('End the show? Timing stops and the report opens.'))return;post({t:'show',op});
+      openSheet(`<h2>Show ended</h2><div class="mu sm-t" style="margin-bottom:10px">Timing, calls and notes are in the report. Export it now: older data may not be kept on the server.</div><div class="row">${reportBtns()}<button id="endX">Close</button></div>`);$('#endX').onclick=closeSheet;return}
+    post({t:'show',op});return}
   const p=e.target.closest('[data-plan]');
   if(p){const k=p.dataset.plan,cur=H.plan[k]?fmt(H.plan[k]):'';const v=prompt('Planned time for scene '+k+' (m:ss, blank to clear)',cur);if(v==null)return;
     if(!v.trim()){post({t:'plan',k,sec:null});return}const m=v.trim().split(':').map(Number);const sec=m.length===2?m[0]*60+m[1]:m[0]*60;if(!Number.isFinite(sec)){toast('Use m:ss, like 4:30');return}post({t:'plan',k,sec})}
   if(e.target.id==='usePlan'){if(!confirm('Replace planned times with the times from this run?'))return;(SCRIPT.scenes).forEach(s=>{const k=s.part+'-'+s.num,a=Math.round(actual(k));if(a>=5)post({t:'plan',k,sec:a})})}
 });
 setInterval(()=>{   // update numbers in place; never rebuild the screen under a finger
-  if($('#app').hidden)return;$('#hClock').textContent=fmt(elapsed());
+  if($('#app').hidden)return;$('#hClock').textContent=fmt(elapsed());hTms();
   if(!H.show.running)return;
   const r=$('#tmRun');if(r)r.textContent=fmt(elapsed());
   $$('.js-act').forEach(e=>{const a=e.dataset.k?actual(e.dataset.k):0;e.textContent=(a||!e.dataset.dash)?fmt(a):'–'});
@@ -631,7 +643,7 @@ function rMore(){
    <label class="tg" style="margin-top:10px"><input type="checkbox" id="mMute" ${LS.hbccMute==='1'?'checked':''}> Mute alert sounds (vibration stays)</label>
    <div class="row"><button class="pri" id="mSave">Save</button><button id="mTest">Test alert</button></div></div>
    <div class="card"><h2>Panels</h2><div class="mu sm-t" style="margin-bottom:6px">Show or hide panels on this device. The rest of the screen expands to fill the space.</div>
-    <label class="tg"><input type="checkbox" id="mpChat" ${LS.hbccNoChat==='1'?'':'checked'}> Chat</label><label class="tg"><input type="checkbox" id="mpNotes" ${LS.hbccNoNotes==='1'?'':'checked'}> Notes</label><label class="tg"><input type="checkbox" id="mpTeam" ${LS.hbccNoTeam==='1'?'':'checked'}> Teams</label></div>
+    <label class="tg"><input type="checkbox" id="mpChat" ${LS.hbccNoChat==='1'?'':'checked'}> Chat</label><label class="tg"><input type="checkbox" id="mpNotes" ${LS.hbccNoNotes==='1'?'':'checked'}> Notes</label><label class="tg"><input type="checkbox" id="mpTeam" ${LS.hbccNoTeam==='1'?'':'checked'}> Teams</label><label class="tg"><input type="checkbox" id="mpTime" ${LS.hbccNoTime==='1'?'':'checked'}> Timing</label></div>
    <div class="card"><h2>Invite the crew</h2><div id="qrBox" class="mu">Loading…</div></div>
    <div class="card"><h2>Show tools</h2><div class="row">
      ${ABLY?`<button data-ab="report">Show report</button><button data-ab="export">Download data</button>`:`<a href="/report?pin=${encodeURIComponent(ID.pin)}" target="_blank"><button>Show report</button></a>
@@ -645,6 +657,7 @@ function rMore(){
   $('#mpChat').onchange=e=>{LS.hbccNoChat=e.target.checked?'0':'1';applyPanels()};
   $('#mpNotes').onchange=e=>{LS.hbccNoNotes=e.target.checked?'0':'1';applyPanels()};
   $('#mpTeam').onchange=e=>{LS.hbccNoTeam=e.target.checked?'0':'1';applyPanels()};
+  $('#mpTime').onchange=e=>{LS.hbccNoTime=e.target.checked?'0':'1';applyPanels()};
   $('#mTest').onclick=()=>{unlockAudio();beep('alert');toast('That was the alert sound')};
   $('#mOut').onclick=()=>{ID.pin='';saveID();showLogin('')};
   if(isBoss()){$('#mReset').onclick=()=>{if(confirm('Reset the show for EVERYONE (cue progress, playhead, timing)?'))post({t:'reset'})};$('#mClr').onclick=()=>{if(confirm('Clear all chat messages?'))post({t:'clearmsgs'})}}

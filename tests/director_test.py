@@ -72,6 +72,15 @@ try:
     ok(pm.locator('#P-team').is_hidden() and pm.locator('#P-time').bounding_box()['height']>200,'Teams hidden; Timing grows into the space')
     pm.click('#hMore'); pm.wait_for_selector('#mpTeam'); pm.check('#mpTeam'); pm.click('#mClose'); pm.wait_for_timeout(300)
     ok(pm.locator('#P-team').is_visible(),'Teams back')
+    # timing strip in the header, optional Timing panel, report at end of show
+    pm.click('[data-show=start]'); pm.wait_for_timeout(1500)
+    ok('Scene' in pm.inner_text('#hTms'),'header shows scene timing: '+pm.inner_text('#hTms').replace(chr(10),' '))
+    pm.click('[data-show=end]'); pm.wait_for_selector('#sheet.on'); ok('Show ended' in pm.inner_text('#sheet') and pm.locator('#sheet >> text=Show report').count()==1,'End show opens the report sheet')
+    pm.click('#endX'); pm.wait_for_timeout(300); ok(pm.locator('#t-time >> text=Show report').count()==1,'Timing panel keeps a Show report button after the end')
+    pm.click('#hMore'); pm.wait_for_selector('#mpTime'); pm.uncheck('#mpTime'); pm.click('#mClose'); pm.wait_for_timeout(300)
+    ok(pm.locator('#P-time').is_hidden() and pm.locator('#hTmw').is_hidden(),'Timing switch hides panel and header strip')
+    pm.click('#hMore'); pm.wait_for_selector('#mpTime'); pm.check('#mpTime'); pm.click('#mClose'); pm.wait_for_timeout(300)
+    ok(pm.locator('#P-time').is_visible() and pm.locator('#hTmw').is_visible(),'Timing back')
     pm.screenshot(path='/tmp/director_pm.png'); li.screenshot(path='/tmp/director_lights.png')
 finally:
     srv.terminate()
