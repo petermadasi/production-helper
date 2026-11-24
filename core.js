@@ -14,7 +14,7 @@
     const SCENES = scenes.map(s => ({ k: s.k || (s.part + '-' + s.num), part: s.part, num: s.num, title: s.title }));
     const SC = (opts.sc && opts.sc.length) ? opts.sc : [];     // optional: global item index -> scene (server-side visit tracking)
     let D = fresh();
-    function fresh() { return { pin: '', pos: -1, fired: {}, scene: null, messages: [], notes: [], plan: {}, ready: {}, show: { running: false, startedAt: null, endedAt: null }, visits: [], cd: null, seq: 1 }; }
+    function fresh() { return { pin: '', pos: -1, fired: {}, scene: null, messages: [], notes: [], plan: {}, ready: {}, show: { running: false, startedAt: null, endedAt: null }, visits: [], cd: null, patch: { mic: {}, src: {} }, seq: 1 }; }
     const openVisit = () => D.visits.length && D.visits[D.visits.length - 1].e == null ? D.visits[D.visits.length - 1] : null;
     function closeVisit(now) { const v = openVisit(); if (!v) return; v.e = now; if (v.e - v.s < 2000) D.visits.pop(); }
     const sceneKey = () => (D.pos >= 0 && D.pos < SC.length) ? SC[D.pos].k : null;
@@ -59,6 +59,18 @@
           const sec = Number.isFinite(m.sec) ? Math.min(600, Math.max(1, Math.round(m.sec))) : 10;
           D.cd = { id: 'c' + D.seq++, endsAt: now + sec * 1000, sec, label: str(m.label, 60), by: who.name || who.role };
           return [{ t: 'cd', cd: D.cd }];
+        }
+        case 'patch': {                                 // sound patch: who is on which mic / mixer channel, and where playback comes from
+          if (!['SOUND', 'PM', 'SM'].includes(who.role)) return null;
+          const P = D.patch || (D.patch = { mic: {}, src: {} });
+          const put = (box, key, val, max) => {
+            key = str(key, 40); if (!key) return;
+            const clean = {}; Object.keys(val || {}).forEach(f => { const v = str(val[f], f === 'mic' ? 24 : 12).trim(); if (v) clean[f] = v; });
+            if (Object.keys(clean).length) { if (Object.keys(box).length < max || box[key]) box[key] = clean; } else delete box[key];
+          };
+          if (m.mic && typeof m.mic === 'object') Object.keys(m.mic).slice(0, 80).forEach(k => put(P.mic, k, m.mic[k], 80));
+          if (m.src && typeof m.src === 'object') Object.keys(m.src).slice(0, 12).forEach(k => put(P.src, k, m.src[k], 12));
+          return [{ t: 'patch', patch: P }];
         }
         case 'hello': return [m];
 
@@ -122,7 +134,7 @@
     }
 
     function snapshot(now, extra) {
-      return { t: 'snapshot', now, pos: D.pos, fired: D.fired, scene: D.scene, hub: Object.assign({ messages: D.messages.slice(-200), notes: D.notes, plan: D.plan, ready: D.ready, show: D.show, visits: D.visits, cd: D.cd, peers: {}, scenes: SCENES }, extra || {}) };
+      return { t: 'snapshot', now, pos: D.pos, fired: D.fired, scene: D.scene, hub: Object.assign({ messages: D.messages.slice(-200), notes: D.notes, plan: D.plan, ready: D.ready, show: D.show, visits: D.visits, cd: D.cd, patch: D.patch, peers: {}, scenes: SCENES }, extra || {}) };
     }
 
     /* ---------- report ---------- */
